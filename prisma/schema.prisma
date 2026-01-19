@@ -1,0 +1,1084 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                         String                     @id @default(uuid())
+  email                      String                     @unique
+  password                   String
+  firstName                  String?
+  lastName                   String?
+  phone                      String?
+  dateOfBirth                DateTime?
+  ghanaCardNumber            String?                    @unique
+  tinNumber                  String?                    @unique
+  bvnNumber                  String?                    @unique
+  address                    String?
+  city                       String?
+  country                    String                     @default("Ghana")
+  postalCode                 String?
+  role                       UserRole                   @default(USER)
+  status                     UserStatus                 @default(PENDING)
+  isEmailVerified            Boolean                    @default(false)
+  isPhoneVerified            Boolean                    @default(false)
+  isKycVerified              Boolean                    @default(false)
+  lastLoginAt                DateTime?
+  failedLoginAttempts        Int                        @default(0)
+  twoFactorEnabled           Boolean                    @default(false)
+  twoFactorSecret            String?
+  refreshToken               String?
+  createdAt                  DateTime                   @default(now())
+  updatedAt                  DateTime                   @updatedAt
+  deletedAt                  DateTime?
+  accountType                AccountType                @default(INDIVIDUAL)
+  department                 String?
+  jobTitle                   String?
+  organizationName           String?
+  registrationNumber         String?
+  resetPasswordExpires       DateTime?
+  resetPasswordToken         String?
+  csdAccountNumber           String?                    @unique
+  csdAccountStatus           String                     @default("PENDING")
+  csdRegistrationDate        DateTime?
+  earmarkedAmount            Float                      @default(0)
+  fundsStatus                String                     @default("NONE")
+  bankAccountNumber          String?
+  bankBranch                 String?
+  bankName                   String?
+  bankSortCode               String?
+  countryOfOrigin            String                     @default("Ghana")
+  countryOfResidence         String                     @default("Ghana")
+  csdApplicationDate         DateTime?
+  csdApprovalDate            DateTime?
+  emailAddress2              String?
+  emergencyContactEmail1     String?
+  emergencyContactEmail2     String?
+  emergencyContactName1      String?
+  emergencyContactName2      String?
+  emergencyContactPhone1     String?
+  emergencyContactPhone2     String?
+  emergencyContactRelation1  String?
+  emergencyContactRelation2  String?
+  employerBusinessSchoolInfo String?
+  employerName               String?
+  employmentStatus           String?
+  foreignTaxId               String?
+  gpsAddress                 String?
+  investmentHorizon          String?
+  investmentKnowledge        String?
+  investmentObjective        String?
+  isPoliticallyExposed       Boolean                    @default(false)
+  isUSPerson                 Boolean                    @default(false)
+  kycApprovedAt              DateTime?
+  kycRejectedAt              DateTime?
+  kycRejectionReason         String?
+  kycReviewNotes             String?
+  kycReviewedAt              DateTime?
+  kycReviewedBy              String?
+  kycStatus                  String                     @default("PENDING")
+  kycSubmittedAt             DateTime?
+  maidenName                 String?
+  maritalStatus              String?
+  mobileNumber1              String?
+  mobileNumber2              String?
+  mothersMaidenName          String?
+  nationality                String                     @default("Ghanaian")
+  occupation                 String?
+  otherNames                 String?
+  permitExpiryDate           DateTime?
+  permitIssueDate            DateTime?
+  placeOfBirth               String?
+  politicalExposureDetails   String?
+  profession                 String?
+  residentPermitNumber       String?
+  residentialStatus          String?
+  riskTolerance              String?
+  sourceOfFunds              String?
+  taxResidency               String?
+  title                      String?
+  totalMonthlyIncome         String?
+  workAddress                String?
+  workPhone                  String?
+  yearsOfEmployment          Int?
+  allotments                 Allotment[]
+  auditLogs                  AuditLog[]
+  bankAccounts               BankAccount[]
+  bids                       Bid[]
+  bondAllocations            CorporateBondAllocation[]  @relation("BondAllocationRecipient")
+  bondApplications           CorporateBondApplication[] @relation("BondApplicant")
+  contracts                  Contract[]
+  corporateBondIssues        CorporateBondIssue[]       @relation("CorporateIssuer")
+  emailLogs                  EmailLog[]
+  holdings                   Holding[]
+  kycDocuments               KycDocument[]
+  notifications              Notification[]
+  orders                     Order[]
+  positions                  Position[]
+  repoBorrowerAgreements     RepoAgreement[]            @relation("RepoBorrower")
+  repoLenderAgreements       RepoAgreement[]            @relation("RepoLender")
+  settlementInstructions     SettlementInstruction[]
+  buyerTrades                Trade[]                    @relation("BuyerTrades")
+  sellerTrades               Trade[]                    @relation("SellerTrades")
+  transactions               Transaction[]
+  userSessions               UserSession[]
+  securityEvents             SecurityEvent[]            @relation("SecurityEventUser")
+  resolvedSecurityEvents     SecurityEvent[]            @relation("SecurityEventResolver")
+
+  @@index([email])
+  @@index([ghanaCardNumber])
+  @@index([tinNumber])
+  @@index([csdAccountNumber])
+}
+
+model KycDocument {
+  id              String    @id @default(uuid())
+  userId          String
+  documentType    String
+  documentUrl     String
+  status          String    @default("PENDING")
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model BankAccount {
+  id            String        @id @default(uuid())
+  userId        String
+  bankName      String
+  accountName   String
+  accountNumber String
+  branchCode    String?
+  isDefault     Boolean       @default(false)
+  isVerified    Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions  Transaction[]
+}
+
+model Security {
+  id                  String               @id @default(uuid())
+  name                String
+  code                String               @unique
+  type                SecurityType
+  issueDate           DateTime
+  maturityDate        DateTime
+  couponRate          Float?
+  faceValue           Float
+  minDenomination     Float
+  isActive            Boolean              @default(true)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  creditRating        String?
+  haircutPercent      Float?
+  issuerName          String?
+  repoRate            Float?
+  sector              String?
+  auctions            Auction[]
+  corporateBondIssues CorporateBondIssue[]
+  holdings            Holding[]
+  marketData          MarketData[]
+  orders              Order[]
+  orderBook           OrderBook[]
+  positions           Position[]
+  repoAgreements      RepoAgreement[]
+  repoCollaterals     RepoCollateral[]     @relation("RepoCollateralSecurity")
+  trades              Trade[]
+  transactions        Transaction[]
+
+  @@index([code])
+}
+
+model Auction {
+  id               String         @id @default(uuid())
+  securityId       String
+  auctionCode      String?        @unique
+  auctionDate      DateTime
+  announcementDate DateTime?
+  biddingOpenDate  DateTime?
+  biddingCloseDate DateTime?
+  settlementDate   DateTime
+  targetAmount     Float          @default(0)
+  status           AuctionStatus  @default(UPCOMING)
+  totalBids        Int            @default(0)
+  totalAmount      Float          @default(0)
+  minBidAmount     Float
+  maxBidAmount     Float?
+  cutoffYield      Float?
+  cutoffPrice      Float?
+  weightedAvgYield Float?
+  notes            String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  allotments       Allotment[]
+  security         Security       @relation(fields: [securityId], references: [id])
+  bids             Bid[]
+  pdSubmissions    PdSubmission[]
+  transactions     Transaction[]
+
+  @@index([securityId])
+}
+
+model Bid {
+  id               String        @id @default(uuid())
+  userId           String
+  auctionId        String
+  type             BidType
+  amount           Float
+  yield            Float?
+  status           String        @default("PENDING")
+  allocatedAmount  Float?
+  allocatedYield   Float?
+  isWinning        Boolean       @default(false)
+  notes            String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  csdAccountNumber String?
+  earmarkReference String?
+  fundsEarmarked   Boolean       @default(false)
+  pdSubmissionId   String?
+  allotment        Allotment?
+  auction          Auction       @relation(fields: [auctionId], references: [id])
+  pdSubmission     PdSubmission? @relation(fields: [pdSubmissionId], references: [id])
+  user             User          @relation(fields: [userId], references: [id])
+  transactions     Transaction[]
+
+  @@index([userId])
+  @@index([auctionId])
+  @@index([pdSubmissionId])
+}
+
+model Holding {
+  id             String        @id @default(uuid())
+  userId         String
+  securityId     String
+  amount         Float
+  purchaseDate   DateTime      @default(now())
+  maturityDate   DateTime
+  couponRate     Float?
+  nextCouponDate DateTime?
+  isMatured      Boolean       @default(false)
+  isRedeemed     Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  security       Security      @relation(fields: [securityId], references: [id])
+  user           User          @relation(fields: [userId], references: [id])
+  transactions   Transaction[]
+
+  @@index([userId])
+  @@index([securityId])
+}
+
+model Transaction {
+  id                        String                   @id @default(uuid())
+  userId                    String
+  type                      TransactionType
+  amount                    Float
+  reference                 String                   @unique
+  status                    String                   @default("PENDING")
+  description               String?
+  metadata                  Json?
+  bankAccountId             String?
+  holdingId                 String?
+  auctionId                 String?
+  bidId                     String?
+  securityId                String?
+  processedAt               DateTime?
+  createdAt                 DateTime                 @default(now())
+  updatedAt                 DateTime                 @updatedAt
+  corporateBondAllocationId String?
+  repoAgreementId           String?
+  auction                   Auction?                 @relation(fields: [auctionId], references: [id])
+  bankAccount               BankAccount?             @relation(fields: [bankAccountId], references: [id])
+  bid                       Bid?                     @relation(fields: [bidId], references: [id])
+  corporateBondAllocation   CorporateBondAllocation? @relation("BondAllocationTransactions", fields: [corporateBondAllocationId], references: [id])
+  holding                   Holding?                 @relation(fields: [holdingId], references: [id])
+  repoAgreement             RepoAgreement?           @relation("RepoTransactions", fields: [repoAgreementId], references: [id])
+  security                  Security?                @relation(fields: [securityId], references: [id])
+  user                      User                     @relation(fields: [userId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  type      String
+  actionUrl String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String
+  oldValue   Json?
+  newValue   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([action])
+  @@index([entityType])
+  @@index([createdAt])
+}
+
+model UserSession {
+  id                String    @id @default(uuid())
+  userId            String
+  sessionToken      String    @unique
+  ipAddress         String
+  userAgent         String?
+  deviceFingerprint String?
+  location          Json?
+  loginMethod       String    @default("PASSWORD")
+  status            String    @default("ACTIVE")
+  lastActivityAt    DateTime  @default(now())
+  expiresAt         DateTime
+  terminatedAt      DateTime?
+  terminationReason String?
+  riskScore         Int       @default(0)
+  mfaVerified       Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionToken])
+  @@index([ipAddress])
+  @@index([status])
+  @@index([lastActivityAt])
+  @@index([createdAt])
+}
+
+model SecurityEvent {
+  id          String    @id @default(uuid())
+  userId      String?
+  eventType   String
+  severity    String    @default("MEDIUM")
+  ipAddress   String
+  userAgent   String?
+  description String
+  metadata    Json?
+  resolved    Boolean   @default(false)
+  resolvedBy  String?
+  resolvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  user        User?     @relation("SecurityEventUser", fields: [userId], references: [id], onDelete: SetNull)
+  resolver    User?     @relation("SecurityEventResolver", fields: [resolvedBy], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([eventType])
+  @@index([severity])
+  @@index([ipAddress])
+  @@index([createdAt])
+}
+
+model ActivityMetrics {
+  id                String   @id @default(uuid())
+  date              DateTime @unique
+  totalLogins       Int      @default(0)
+  uniqueUsers       Int      @default(0)
+  failedLogins      Int      @default(0)
+  suspiciousActivities Int   @default(0)
+  newUsers          Int      @default(0)
+  activeSessions    Int      @default(0)
+  avgSessionDuration Int     @default(0)
+  topCountries      Json?
+  topDevices        Json?
+  riskEvents        Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([date])
+}
+
+model GeoIpCache {
+  id          String   @id @default(uuid())
+  ipAddress   String   @unique
+  country     String
+  countryCode String
+  city        String?
+  region      String?
+  latitude    Float?
+  longitude   Float?
+  isp         String?
+  isProxy     Boolean  @default(false)
+  isVpn       Boolean  @default(false)
+  riskLevel   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([ipAddress])
+}
+
+model PdSubmission {
+  id               String      @id @default(uuid())
+  auctionId        String
+  pdCode           String
+  omnibusReference String      @unique
+  submissionType   String
+  totalAmount      Float
+  bidCount         Int         @default(0)
+  status           String      @default("PENDING")
+  submittedAt      DateTime?
+  confirmedAt      DateTime?
+  bogRequestId     String?
+  bogResponse      Json?
+  signedPayload    String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  allotments       Allotment[]
+  bids             Bid[]
+  auction          Auction     @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+
+  @@index([auctionId])
+  @@index([omnibusReference])
+}
+
+model Allotment {
+  id                    String                 @id @default(uuid())
+  bidId                 String                 @unique
+  userId                String
+  auctionId             String
+  pdSubmissionId        String
+  allocatedAmount       Float
+  clearingYield         Float
+  settlementDate        DateTime
+  csdBatchId            String?
+  status                String                 @default("PENDING")
+  notifiedAt            DateTime?
+  contractId             String?                @unique
+  contractGeneratedAt   DateTime?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  auction               Auction                @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  bid                   Bid                    @relation(fields: [bidId], references: [id], onDelete: Cascade)
+  pdSubmission          PdSubmission           @relation(fields: [pdSubmissionId], references: [id], onDelete: Cascade)
+  user                  User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  settlementInstruction SettlementInstruction?
+  contract               Contract?              @relation("AllotmentContract", fields: [contractId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([auctionId])
+  @@index([pdSubmissionId])
+}
+
+model SettlementInstruction {
+  id                    String    @id @default(uuid())
+  allotmentId           String    @unique
+  userId                String
+  csdAccountNumber      String
+  securityCode          String
+  amount                Float
+  cashAmount            Float
+  settlementDate        DateTime
+  settlementBankAccount String?
+  reference             String    @unique
+  status                String    @default("PENDING")
+  csdBatchId            String?
+  sentAt                DateTime?
+  confirmedAt           DateTime?
+  failureReason         String?
+  retryCount            Int       @default(0)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  allotment             Allotment @relation(fields: [allotmentId], references: [id], onDelete: Cascade)
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([csdBatchId])
+  @@index([reference])
+  @@index([status])
+}
+
+model BogApiLog {
+  id              String   @id @default(uuid())
+  operation       String
+  endpoint        String
+  method          String
+  requestPayload  Json
+  responsePayload Json?
+  statusCode      Int?
+  bogRequestId    String?
+  pdCode          String?
+  userId          String?
+  auctionId       String?
+  duration        Int?
+  success         Boolean  @default(false)
+  errorMessage    String?
+  createdAt       DateTime @default(now())
+
+  @@index([operation])
+  @@index([auctionId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model RegulatoryReport {
+  id           String    @id @default(uuid())
+  reportType   String
+  reportPeriod String
+  reportData   Json
+  generatedBy  String
+  submittedTo  String?
+  status       String    @default("DRAFT")
+  submittedAt  DateTime?
+  fileUrl      String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([reportType])
+  @@index([reportPeriod])
+  @@index([status])
+}
+
+model Order {
+  id                String      @id @default(uuid())
+  orderNumber       String      @unique
+  userId            String
+  securityId        String
+  side              OrderSide
+  type              OrderType
+  quantity          Float
+  price             Float?
+  stopPrice         Float?
+  filledQuantity    Float       @default(0)
+  remainingQuantity Float
+  averagePrice      Float?
+  status            OrderStatus @default(PENDING)
+  timeInForce       String      @default("GTC")
+  expiresAt         DateTime?
+  isMarketMaker     Boolean     @default(false)
+  dealingMemberId   String?
+  clientReference   String?
+  notes             String?
+  placedAt          DateTime    @default(now())
+  filledAt          DateTime?
+  cancelledAt       DateTime?
+  rejectionReason   String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  security          Security    @relation(fields: [securityId], references: [id], onDelete: Cascade)
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  buyTrades         Trade[]     @relation("BuyOrder")
+  sellTrades        Trade[]     @relation("SellOrder")
+
+  @@index([userId])
+  @@index([securityId])
+  @@index([status])
+  @@index([side])
+  @@index([placedAt])
+  @@index([orderNumber])
+}
+
+model Trade {
+  id              String      @id @default(uuid())
+  tradeNumber     String      @unique
+  buyOrderId      String
+  sellOrderId     String
+  securityId      String
+  quantity        Float
+  price           Float
+  amount          Float
+  buyerId         String
+  sellerId        String
+  status          TradeStatus @default(EXECUTED)
+  settlementDate  DateTime
+  settlementCycle String      @default("T+2")
+  tradeDate       DateTime    @default(now())
+  settledAt       DateTime?
+  gseReportedAt   DateTime?
+  gseTradeId      String?
+  commission      Float       @default(0)
+  stampDuty       Float       @default(0)
+  secFee          Float       @default(0)
+  gseFee          Float       @default(0)
+  totalFees       Float       @default(0)
+  netAmount       Float
+  dvpReference    String?
+  csdTradeId      String?
+  failureReason   String?
+  buyerContractId String?     @unique
+  sellerContractId String?    @unique
+  buyerContractGeneratedAt DateTime?
+  sellerContractGeneratedAt DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  buyOrder        Order       @relation("BuyOrder", fields: [buyOrderId], references: [id], onDelete: Cascade)
+  buyer           User        @relation("BuyerTrades", fields: [buyerId], references: [id], onDelete: Cascade)
+  security        Security    @relation(fields: [securityId], references: [id], onDelete: Cascade)
+  sellOrder       Order       @relation("SellOrder", fields: [sellOrderId], references: [id], onDelete: Cascade)
+  seller          User        @relation("SellerTrades", fields: [sellerId], references: [id], onDelete: Cascade)
+  buyerContract   Contract?   @relation("BuyerTradeContract", fields: [buyerContractId], references: [id], onDelete: SetNull)
+  sellerContract  Contract?   @relation("SellerTradeContract", fields: [sellerContractId], references: [id], onDelete: SetNull)
+
+  @@index([buyOrderId])
+  @@index([sellOrderId])
+  @@index([securityId])
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([status])
+  @@index([tradeDate])
+  @@index([settlementDate])
+  @@index([tradeNumber])
+}
+
+model Position {
+  id                String       @id @default(uuid())
+  userId            String
+  securityId        String
+  type              PositionType @default(LONG)
+  quantity          Float
+  averageCost       Float
+  currentPrice      Float?
+  marketValue       Float?
+  unrealizedPnL     Float?
+  realizedPnL       Float        @default(0)
+  totalCost         Float
+  availableQuantity Float
+  lockedQuantity    Float        @default(0)
+  csdAccountNumber  String?
+  lastUpdated       DateTime     @default(now())
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  security          Security     @relation(fields: [securityId], references: [id], onDelete: Cascade)
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, securityId])
+  @@index([userId])
+  @@index([securityId])
+}
+
+model MarketData {
+  id                String   @id @default(uuid())
+  securityId        String
+  date              DateTime @default(now())
+  openPrice         Float?
+  highPrice         Float?
+  lowPrice          Float?
+  closePrice        Float
+  lastPrice         Float
+  bidPrice          Float?
+  askPrice          Float?
+  bidSize           Float?
+  askSize           Float?
+  spread            Float?
+  volume            Float    @default(0)
+  value             Float    @default(0)
+  trades            Int      @default(0)
+  vwap              Float?
+  previousClose     Float?
+  change            Float?
+  changePercent     Float?
+  ytm               Float?
+  duration          Float?
+  convexity         Float?
+  accruedInterest   Float?
+  cleanPrice        Float?
+  dirtyPrice        Float?
+  marketCap         Float?
+  outstandingAmount Float?
+  createdAt         DateTime @default(now())
+  security          Security @relation(fields: [securityId], references: [id], onDelete: Cascade)
+
+  @@unique([securityId, date])
+  @@index([securityId])
+  @@index([date])
+}
+
+model OrderBook {
+  id         String    @id @default(uuid())
+  securityId String
+  side       OrderSide
+  price      Float
+  quantity   Float
+  orderCount Int
+  timestamp  DateTime  @default(now())
+  security   Security  @relation(fields: [securityId], references: [id], onDelete: Cascade)
+
+  @@index([securityId])
+  @@index([side])
+  @@index([price])
+  @@index([timestamp])
+}
+
+model DealingMember {
+  id                String    @id @default(uuid())
+  code              String    @unique
+  name              String
+  type              String
+  licenseNumber     String    @unique
+  gseRegistrationNo String    @unique
+  contactPerson     String
+  email             String
+  phone             String
+  address           String
+  status            String    @default("ACTIVE")
+  isMarketMaker     Boolean   @default(false)
+  tradingLimit      Float?
+  settlementAccount String?
+  csdParticipantId  String?
+  licenseExpiryDate DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([code])
+  @@index([status])
+}
+
+model TradeReport {
+  id          String   @id @default(uuid())
+  reportDate  DateTime
+  reportType  String
+  securityId  String?
+  totalVolume Float
+  totalValue  Float
+  totalTrades Int
+}
+
+model RepoAgreement {
+  id              String           @id @default(uuid())
+  securityId      String
+  borrowerId      String
+  lenderId        String
+  principalAmount Float
+  repoRate        Float
+  haircutPercent  Float
+  collateralValue Float
+  startDate       DateTime
+  maturityDate    DateTime
+  terminationDate DateTime?
+  term            RepoTerm
+  status          RepoStatus       @default(ACTIVE)
+  repoPrice       Float
+  accruedInterest Float            @default(0)
+  agreementNumber String           @unique
+  notes           String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  borrower        User             @relation("RepoBorrower", fields: [borrowerId], references: [id])
+  lender          User             @relation("RepoLender", fields: [lenderId], references: [id])
+  security        Security         @relation(fields: [securityId], references: [id])
+  repoCollaterals RepoCollateral[]
+  transactions    Transaction[]    @relation("RepoTransactions")
+
+  @@index([securityId])
+  @@index([borrowerId])
+  @@index([lenderId])
+}
+
+model RepoCollateral {
+  id              String        @id @default(uuid())
+  repoAgreementId String
+  securityId      String
+  quantity        Float
+  marketValue     Float
+  haircutPercent  Float
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  repoAgreement   RepoAgreement @relation(fields: [repoAgreementId], references: [id], onDelete: Cascade)
+  security        Security      @relation("RepoCollateralSecurity", fields: [securityId], references: [id])
+
+  @@index([repoAgreementId])
+  @@index([securityId])
+}
+
+model CorporateBondIssue {
+  id                String                     @id @default(uuid())
+  securityId        String
+  issuerId          String
+  issuerName        String
+  issuerSector      String
+  issueSize         Float
+  issuePrice        Float
+  couponType        BondCouponType
+  couponRate        Float?
+  frequency         String?
+  moodysRating      BondRating?
+  spRating          BondRating?
+  fitchRating       BondRating?
+  localRating       BondRating?
+  announcementDate  DateTime
+  bookbuildingStart DateTime?
+  bookbuildingEnd   DateTime?
+  pricingDate       DateTime?
+  allocationDate    DateTime?
+  listingDate       DateTime?
+  status            CorporateBondStatus        @default(UPCOMING)
+  prospectusUrl     String?
+  isinCode          String?                    @unique
+  listingVenue      String?
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+  bondAllocations   CorporateBondAllocation[]
+  bondApplications  CorporateBondApplication[]
+  issuer            User                       @relation("CorporateIssuer", fields: [issuerId], references: [id])
+  security          Security                   @relation(fields: [securityId], references: [id])
+}
+
+model CorporateBondApplication {
+  id                String                   @id @default(uuid())
+  bondIssueId       String
+  applicantId       String
+  requestedAmount   Float
+  bidPrice          Float?
+  yieldToMaturity   Float?
+  status            String                   @default("PENDING")
+  allocatedAmount   Float?
+  allocationPrice   Float?
+  applicationNumber String                   @unique
+  notes             String?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+  allocations       CorporateBondAllocation?
+  applicant         User                     @relation("BondApplicant", fields: [applicantId], references: [id])
+  bondIssue         CorporateBondIssue       @relation(fields: [bondIssueId], references: [id])
+
+  @@index([bondIssueId])
+  @@index([applicantId])
+}
+
+model EmailLog {
+  id           String      @id @default(uuid())
+  userId       String?
+  to           String
+  subject      String
+  template     String
+  status       EmailStatus @default(PENDING)
+  messageId    String?
+  sentAt       DateTime?
+  errorMessage String?
+  retryCount   Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  user         User?       @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([template])
+}
+
+model Contract {
+  id                String      @id @default(uuid())
+  contractNumber    String      @unique
+  contractType      String      // BID_CONFIRMATION, TRADE_CONFIRMATION, ALLOCATION_NOTICE, SETTLEMENT_AGREEMENT
+  entityType        String      // ALLOTMENT, TRADE, BID
+  entityId          String      // ID of the related entity (allotmentId, tradeId, bidId)
+  userId            String
+  contractData      Json        // Full contract data
+  pdfUrl            String?     // URL to generated PDF
+  pdfGenerated      Boolean     @default(false)
+  emailSent         Boolean     @default(false)
+  emailSentAt       DateTime?
+  generatedAt       DateTime    @default(now())
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  allotment         Allotment?  @relation("AllotmentContract")
+  buyerTrade        Trade?      @relation("BuyerTradeContract")
+  sellerTrade       Trade?      @relation("SellerTradeContract")
+
+  @@index([userId])
+  @@index([contractType])
+  @@index([entityType])
+  @@index([entityId])
+  @@index([contractNumber])
+  @@index([generatedAt])
+}
+
+model CorporateBondAllocation {
+  id               String                   @id @default(uuid())
+  bondIssueId      String
+  applicationId    String                   @unique
+  applicantId      String
+  allocatedAmount  Float
+  allocationPrice  Float
+  totalValue       Float
+  settlementDate   DateTime
+  status           String                   @default("PENDING_SETTLEMENT")
+  allocationNumber String                   @unique
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+  applicant        User                     @relation("BondAllocationRecipient", fields: [applicantId], references: [id])
+  application      CorporateBondApplication @relation(fields: [applicationId], references: [id])
+  bondIssue        CorporateBondIssue       @relation(fields: [bondIssueId], references: [id])
+  transactions     Transaction[]            @relation("BondAllocationTransactions")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  USER
+  INSTITUTION
+  PRIMARY_DEALER
+  COMPLIANCE_OFFICER
+  DEVELOPER
+  ANALYST
+  BOOK_RUNNER
+  CUSTODIAN
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum AccountType {
+  INDIVIDUAL
+  INSTITUTION
+  CORPORATE
+  CUSTODIAN
+}
+
+enum SecurityType {
+  TREASURY_BILL
+  TREASURY_BOND
+  FIXED_RATE_BOND
+  FLOATING_RATE_NOTE
+  SUKUK
+  SAVINGS_BOND
+  REPO_AGREEMENT
+  CORPORATE_BOND
+}
+
+enum AuctionStatus {
+  UPCOMING
+  OPEN
+  CLOSED
+  SETTLED
+  CANCELLED
+}
+
+enum BidType {
+  COMPETITIVE
+  NON_COMPETITIVE
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  BID
+  REFUND
+  INTEREST_PAYMENT
+  MATURITY_PAYMENT
+  FEE
+}
+
+enum OrderSide {
+  BUY
+  SELL
+}
+
+enum OrderType {
+  MARKET
+  LIMIT
+  STOP_LOSS
+  STOP_LIMIT
+}
+
+enum OrderStatus {
+  PENDING
+  OPEN
+  PARTIALLY_FILLED
+  FILLED
+  CANCELLED
+  REJECTED
+  EXPIRED
+}
+
+enum TradeStatus {
+  EXECUTED
+  SETTLED
+  FAILED
+  CANCELLED
+}
+
+enum PositionType {
+  LONG
+  SHORT
+}
+
+enum RepoTerm {
+  OVERNIGHT
+  TERM_7_DAYS
+  TERM_14_DAYS
+  TERM_30_DAYS
+  TERM_60_DAYS
+  TERM_90_DAYS
+  CUSTOM
+}
+
+enum RepoStatus {
+  ACTIVE
+  MATURED
+  TERMINATED
+  DEFAULTED
+}
+
+enum BondCouponType {
+  FIXED_RATE
+  FLOATING_RATE
+  ZERO_COUPON
+  STEP_UP
+  STEP_DOWN
+}
+
+enum BondRating {
+  AAA
+  AA_PLUS
+  AA
+  AA_MINUS
+  A_PLUS
+  A
+  A_MINUS
+  BBB_PLUS
+  BBB
+  BBB_MINUS
+  BB_PLUS
+  BB
+  B
+  CCC
+  CC
+  C
+  D
+}
+
+enum CorporateBondStatus {
+  UPCOMING
+  BOOKBUILDING
+  PRICED
+  ALLOCATED
+  LISTED
+  TRADING
+  MATURED
+  CALLED
+  DEFAULTED
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}

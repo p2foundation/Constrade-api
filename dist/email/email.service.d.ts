@@ -1,0 +1,31 @@
+import { ConfigService } from '@nestjs/config';
+import { PrismaService } from '../prisma/prisma.service';
+export declare class EmailService {
+    private config;
+    private prisma;
+    private readonly logger;
+    private transporter;
+    constructor(config: ConfigService, prisma: PrismaService);
+    private initializeTransporter;
+    private logEmail;
+    private sendEmail;
+    private formatCurrency;
+    private formatDate;
+    private formatTime;
+    private getBaseTemplate;
+    sendPasswordResetEmail(email: string, resetToken: string, userId?: string): Promise<boolean>;
+    sendPasswordResetConfirmation(email: string, userId?: string): Promise<boolean>;
+    sendEmailVerification(email: string, verificationToken: string, firstName: string, userId?: string): Promise<boolean>;
+    sendWelcomeEmail(email: string, firstName: string, userId?: string): Promise<boolean>;
+    sendAccountPendingEmail(email: string, firstName: string, userId?: string): Promise<boolean>;
+    sendAccountApprovedEmail(email: string, firstName: string, userId?: string): Promise<boolean>;
+    sendKycStatusEmail(email: string, firstName: string, status: 'VERIFIED' | 'REJECTED' | 'PENDING', rejectionReason?: string, userId?: string): Promise<boolean>;
+    sendBidConfirmationEmail(email: string, firstName: string, bidAmount: number, securityName: string, bidType: string, userId?: string): Promise<boolean>;
+    sendBidWonEmail(email: string, firstName: string, securityName: string, bidAmount: number, allocatedAmount: number, allocatedYield: number, userId?: string): Promise<boolean>;
+    sendBidLostEmail(email: string, firstName: string, securityName: string, bidAmount: number, userId?: string): Promise<boolean>;
+    sendNewAuctionEmail(email: string, firstName: string, securityName: string, auctionType: string, submissionDeadline: string, userId?: string): Promise<boolean>;
+    sendPaymentConfirmationEmail(email: string, firstName: string, amount: number, reference: string, userId?: string): Promise<boolean>;
+    sendMaturityReminderEmail(email: string, firstName: string, securityName: string, maturityAmount: number, maturityDate: Date, userId?: string): Promise<boolean>;
+    sendAllocationNoticeEmail(email: string, firstName: string, securityName: string, allocatedAmount: number, allocatedYield: number, settlementDate: Date, contractId: string, userId?: string): Promise<boolean>;
+    sendTradeConfirmationEmail(email: string, firstName: string, securityName: string, quantity: number, price: number, amount: number, tradeNumber: string, side: 'BUY' | 'SELL', contractId: string, userId?: string): Promise<boolean>;
+}

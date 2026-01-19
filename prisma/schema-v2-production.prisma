@@ -1,0 +1,730 @@
+// TreasuryDirect Ghana - Production Schema v2.0
+// Aligned with BoG/GSE/CSD Integration Requirements
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// PARTICIPANT MANAGEMENT (Enhanced for PD/Dealer/Bookrunner)
+// ============================================================================
+
+model Participant {
+  id                String              @id @default(uuid())
+  type              ParticipantType
+  status            ParticipantStatus   @default(PENDING_APPROVAL)
+  
+  // Basic Information
+  legalName         String
+  tradingName       String?
+  registrationNumber String?           @unique
+  taxId             String?
+  
+  // Primary Dealer (BoG)
+  isPrimaryDealer   Boolean             @default(false)
+  pdCode            String?             @unique  // BoG-assigned code
+  pdAuthDate        DateTime?
+  pdExpiryDate      DateTime?
+  pdTier            String?             // Tier 1, Tier 2
+  marketMakingObligation Boolean        @default(false)
+  
+  // GSE Dealing Member
+  isDealingMember   Boolean             @default(false)
+  gseCode           String?             @unique
+  gseLicenseNumber  String?
+  gseLicenseExpiry  DateTime?
+  
+  // Bookrunner/Sponsor
+  isBookrunner      Boolean             @default(false)
+  bookrunnerLicense String?
+  
+  // Security & Access
+  mtlsCertificate   String?             // PEM format
+  certificateExpiry DateTime?
+  allowedIPs        String[]            // IP allowlist
+  fixCredentials    Json?               // FIX session credentials
+  apiKeys           Json?               // API authentication keys
+  
+  // Limits & Obligations
+  positionLimits    Json?               // Per security limits
+  bidLimits         Json?               // Per auction limits
+  settlementLimits  Json?
+  
+  // CSD & Settlement
+  csdAccountNumber  String?
+  settlementBankCode String?
+  settlementAccount String?
+  
+  // Contact
+  primaryContact    Json?               // Name, email, phone
+  complianceOfficer Json?
+  tradingContact    Json?
+  
+  // Audit
+  approvedBy        String?
+  approvedAt        DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  
+  // Relations
+  bids              Bid[]
+  allocations       Allocation[]
+  settlements       Settlement[]
+  positions         Position[]
+  auditLogs         ParticipantAuditLog[]
+  
+  @@index([type, status])
+  @@index([pdCode])
+  @@index([gseCode])
+}
+
+enum ParticipantType {
+  PRIMARY_DEALER
+  DEALING_MEMBER
+  BROKER
+  BOOKRUNNER
+  INSTITUTIONAL_INVESTOR
+  RETAIL_INVESTOR
+  MARKET_MAKER
+}
+
+enum ParticipantStatus {
+  PENDING_APPROVAL
+  ACTIVE
+  SUSPENDED
+  REVOKED
+  EXPIRED
+}
+
+// ============================================================================
+// INSTRUMENT MASTER (ISIN Registry)
+// ============================================================================
+
+model Instrument {
+  id                String              @id @default(uuid())
+  isin              String              @unique  // International Securities ID
+  localCode         String?             @unique  // Ghana-specific code
+  
+  // Classification
+  instrumentType    InstrumentType
+  securityType      SecurityType
+  assetClass        String              // GOVT_BOND, CORP_BOND, EQUITY
+  
+  // Issuer
+  issuerName        String
+  issuerCode        String
+  isGovernment      Boolean             @default(false)
+  
+  // Terms
+  issueDate         DateTime
+  maturityDate      DateTime?
+  tenor             Int?                // Days
+  couponRate        Float?              // Annual %
+  couponFrequency   String?             // ANNUAL, SEMI_ANNUAL, QUARTERLY
+  dayCountBasis     String?             // ACT/360, ACT/365, 30/360
+  
+  // Size
+  issueSize         Float               // Total amount issued
+  outstandingAmount Float               // Current outstanding
+  denomination      Float               // Minimum unit
+  currency          String              @default("GHS")
+  
+  // Trading
+  listingExchange   String?             // GSE, OTC
+  tradingStatus     TradingStatus       @default(ACTIVE)
+  settlementCycle   String              @default("T+2")  // T+0, T+1, T+2, T+3
+  
+  // Reference Data
+  bloombergTicker   String?
+  reutersRic        String?
+  sedol             String?
+  cusip             String?
+  
+  // Ratings
+  moodysRating      String?
+  spRating          String?
+  fitchRating       String?
+  localRating       String?
+  
+  // Status
+  status            InstrumentStatus    @default(ACTIVE)
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  
+  // Relations
+  auctions          Auction[]
+  positions         Position[]
+  settlements       Settlement[]
+  corporateActions  CorporateAction[]
+  
+  @@index([isin])
+  @@index([instrumentType, status])
+}
+
+enum InstrumentType {
+  TREASURY_BILL
+  TREASURY_BOND
+  CORPORATE_BOND
+  EQUITY
+  SUKUK
+  SAVINGS_BOND
+}
+
+enum TradingStatus {
+  PRE_TRADING
+  ACTIVE
+  SUSPENDED
+  MATURED
+  DELISTED
+}
+
+enum InstrumentStatus {
+  PENDING
+  ACTIVE
+  MATURED
+  CANCELLED
+  DEFAULTED
+}
+
+// ============================================================================
+// AUCTION SYSTEM (Enhanced for BoG Integration)
+// ============================================================================
+
+model Auction {
+  id                String              @id @default(uuid())
+  auctionCode       String              @unique  // BOG-2025-TB-001
+  
+  // Instrument
+  instrumentId      String
+  instrument        Instrument          @relation(fields: [instrumentId], references: [id])
+  
+  // Auction Details
+  auctionType       AuctionType
+  auctionMethod     AuctionMethod       // Pricing method
+  allocationMethod  AllocationMethod    // Allocation logic
+  
+  // Size
+  targetAmount      Float               // Amount to raise
+  minBidAmount      Float               // Minimum bid size
+  maxBidAmount      Float?              // Maximum bid size
+  nonCompetitiveLimit Float?            // NC allocation limit
+  
+  // Timing
+  announcementDate  DateTime
+  biddingOpenDate   DateTime
+  biddingCloseDate  DateTime
+  allocationDate    DateTime?
+  settlementDate    DateTime
+  
+  // Phase
+  phase             AuctionPhase        @default(ANNOUNCED)
+  
+  // Results (after allocation)
+  totalBidsReceived Int?
+  totalAmountBid    Float?
+  amountAllocated   Float?
+  clearingYield     Float?              // Uniform price auctions
+  weightedAvgYield  Float?
+  coverRatio        Float?              // Bid/Offer ratio
+  
+  // Competitive Results
+  highestYield      Float?
+  lowestYield       Float?
+  competitiveAllocated Float?
+  
+  // Non-Competitive Results
+  nonCompetitiveAllocated Float?
+  
+  // Settlement
+  csdBatchId        String?
+  settlementStatus  SettlementStatus?
+  
+  // Audit
+  createdBy         String
+  allocatedBy       String?
+  allocatedAt       DateTime?
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  
+  // Relations
+  bids              Bid[]
+  allocations       Allocation[]
+  settlements       Settlement[]
+  auditLogs         AuctionAuditLog[]
+  
+  @@index([auctionCode])
+  @@index([phase, biddingCloseDate])
+  @@index([settlementDate])
+}
+
+enum AuctionType {
+  TREASURY_BILL
+  TREASURY_BOND
+  CORPORATE_BOND
+  SUKUK
+}
+
+enum AuctionMethod {
+  UNIFORM_PRICE          // Single clearing price
+  DISCRIMINATIVE         // Multiple prices (pay your bid)
+  DUTCH_AUCTION          // Descending price
+  HYBRID                 // Combination
+}
+
+enum AllocationMethod {
+  PRO_RATA               // Proportional
+  PRICE_PRIORITY         // Best price first
+  TIME_PRIORITY          // First come first served
+  HYBRID                 // Combination
+}
+
+enum AuctionPhase {
+  ANNOUNCED              // Published in calendar
+  PRE_BIDDING            // Preparation phase
+  BIDDING_OPEN           // Accepting bids
+  BIDDING_CLOSED         // Bids locked
+  ALLOCATING             // Computing allocations
+  ALLOCATED              // Results ready
+  SETTLEMENT_PENDING     // Awaiting settlement
+  SETTLED                // Fully settled
+  CANCELLED              // Auction cancelled
+}
+
+// ============================================================================
+// BIDDING (Enhanced with Digital Signatures)
+// ============================================================================
+
+model Bid {
+  id                String              @id @default(uuid())
+  bidCode           String              @unique  // BID-2025-001
+  
+  // Auction
+  auctionId         String
+  auction           Auction             @relation(fields: [auctionId], references: [id])
+  
+  // Participant
+  participantId     String
+  participant       Participant         @relation(fields: [participantId], references: [id])
+  
+  // Bid Type
+  bidType           BidType
+  
+  // Competitive Bid
+  amount            Float               // GHS amount
+  yield             Float?              // Yield bid (for competitive)
+  price             Float?              // Price bid (alternative to yield)
+  
+  // Client Information (if bidding for client)
+  isClientBid       Boolean             @default(false)
+  clientRef         String?
+  clientName        String?
+  
+  // Submission
+  submittedAt       DateTime            @default(now())
+  submittedVia      String              // FIX, REST, WEB
+  ipAddress         String?
+  
+  // Security & Non-Repudiation
+  digitalSignature  String?             // Signature of bid data
+  certificateThumbprint String?
+  
+  // Status
+  status            BidStatus           @default(PENDING)
+  
+  // Allocation (after auction)
+  isAllocated       Boolean             @default(false)
+  allocatedAmount   Float?
+  allocatedYield    Float?
+  allocationRatio   Float?              // % of bid allocated
+  
+  // Rejection
+  rejectionReason   String?
+  
+  // Audit
+  validatedBy       String?
+  validatedAt       DateTime?
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  
+  // Relations
+  allocation        Allocation?
+  
+  @@index([auctionId, participantId])
+  @@index([status])
+  @@index([submittedAt])
+}
+
+enum BidType {
+  COMPETITIVE
+  NON_COMPETITIVE
+}
+
+enum BidStatus {
+  PENDING
+  VALIDATED
+  ACCEPTED
+  ALLOCATED
+  REJECTED
+  CANCELLED
+}
+
+// ============================================================================
+// ALLOCATION (Auction Results)
+// ============================================================================
+
+model Allocation {
+  id                String              @id @default(uuid())
+  allocationCode    String              @unique
+  
+  // Auction
+  auctionId         String
+  auction           Auction             @relation(fields: [auctionId], references: [id])
+  
+  // Participant
+  participantId     String
+  participant       Participant         @relation(fields: [participantId], references: [id])
+  
+  // Bid
+  bidId             String              @unique
+  bid               Bid                 @relation(fields: [bidId], references: [id])
+  
+  // Allocation Details
+  allocatedAmount   Float
+  allocatedYield    Float
+  allocatedPrice    Float?
+  allocationRatio   Float               // % of bid allocated
+  
+  // Settlement
+  settlementAmount  Float               // Cash to pay
+  settlementDate    DateTime
+  
+  // Status
+  status            AllocationStatus    @default(PENDING)
+  
+  // Notification
+  notifiedAt        DateTime?
+  acknowledgedAt    DateTime?
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  
+  // Relations
+  settlements       Settlement[]
+  
+  @@index([auctionId, participantId])
+  @@index([status])
+}
+
+enum AllocationStatus {
+  PENDING
+  NOTIFIED
+  ACKNOWLEDGED
+  SETTLED
+  FAILED
+}
+
+// ============================================================================
+// SETTLEMENT (CSD & Bank Integration)
+// ============================================================================
+
+model Settlement {
+  id                String              @id @default(uuid())
+  settlementCode    String              @unique  // SETT-2025-001
+  
+  // Type
+  settlementType    SettlementType
+  
+  // Auction (if primary market)
+  auctionId         String?
+  auction           Auction?            @relation(fields: [auctionId], references: [id])
+  allocationId      String?
+  allocation        Allocation?         @relation(fields: [allocationId], references: [id])
+  
+  // Instrument
+  instrumentId      String
+  instrument        Instrument          @relation(fields: [instrumentId], references: [id])
+  
+  // Parties
+  participantId     String
+  participant       Participant         @relation(fields: [participantId], references: [id])
+  counterpartyId    String?             // For secondary trades
+  
+  // Securities
+  securityAmount    Float               // Quantity
+  securityDirection String              // BUY, SELL
+  
+  // Cash
+  cashAmount        Float
+  cashDirection     String              // PAY, RECEIVE
+  currency          String              @default("GHS")
+  
+  // Dates
+  tradeDate         DateTime
+  settlementDate    DateTime
+  valueDate         DateTime?
+  
+  // CSD
+  csdAccountNumber  String?
+  csdBatchId        String?
+  csdReference      String?
+  csdStatus         String?
+  csdSubmittedAt    DateTime?
+  csdConfirmedAt    DateTime?
+  
+  // Settlement Bank
+  settlementBankCode String?
+  bankAccountNumber String?
+  bankReference     String?
+  bankStatus        String?
+  paymentInstructionId String?
+  
+  // Cutoffs
+  csdCutoffTime     DateTime?           // 4:20pm typically
+  bankCutoffTime    DateTime?
+  
+  // Status
+  status            SettlementStatus    @default(PENDING)
+  
+  // Failure Handling
+  failReason        String?
+  retryCount        Int                 @default(0)
+  maxRetries        Int                 @default(3)
+  
+  // Finality
+  isFinal           Boolean             @default(false)
+  finalizedAt       DateTime?
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  
+  // Relations
+  ledgerEntries     LedgerEntry[]
+  
+  @@index([settlementCode])
+  @@index([status, settlementDate])
+  @@index([participantId, settlementDate])
+  @@index([csdBatchId])
+}
+
+enum SettlementType {
+  PRIMARY_MARKET     // Auction settlement
+  SECONDARY_TRADE    // GSE trade settlement
+  CORPORATE_ACTION   // Dividend, redemption, etc.
+  TRANSFER           // Free of payment transfer
+}
+
+enum SettlementStatus {
+  PENDING
+  INSTRUCTION_CREATED
+  SUBMITTED_TO_CSD
+  CSD_ACCEPTED
+  CSD_REJECTED
+  PENDING_BANK
+  BANK_CONFIRMED
+  SETTLED
+  FAILED
+  CANCELLED
+}
+
+// ============================================================================
+// LEDGER (Authoritative Book of Record)
+// ============================================================================
+
+model LedgerEntry {
+  id                String              @id @default(uuid())
+  entryNumber       String              @unique  // Sequential entry number
+  
+  // Dates
+  entryDate         DateTime            @default(now())
+  valueDate         DateTime
+  
+  // Account
+  participantId     String
+  accountType       AccountType
+  
+  // Securities (if applicable)
+  instrumentId      String?
+  isin              String?
+  quantity          Float?
+  
+  // Cash (if applicable)
+  amount            Float?
+  currency          String?
+  
+  // Transaction
+  transactionType   TransactionType
+  referenceType     String              // SETTLEMENT, TRADE, CORPORATE_ACTION
+  referenceId       String              // Settlement ID, Trade ID, etc.
+  settlementId      String?
+  settlement        Settlement?         @relation(fields: [settlementId], references: [id])
+  
+  // Double Entry
+  debitCredit       DebitCredit
+  contraEntryId     String?             // Link to opposite entry
+  
+  // Description
+  narration         String
+  
+  // Audit
+  createdBy         String
+  approvedBy        String?
+  approvedAt        DateTime?
+  isReversed        Boolean             @default(false)
+  reversalEntryId   String?
+  
+  createdAt         DateTime            @default(now())
+  
+  @@index([participantId, valueDate])
+  @@index([referenceId])
+  @@index([settlementId])
+}
+
+enum AccountType {
+  SECURITIES
+  CASH
+  MARGIN
+  COLLATERAL
+}
+
+enum DebitCredit {
+  DEBIT
+  CREDIT
+}
+
+// ============================================================================
+// POSITIONS (Real-time Position Tracking)
+// ============================================================================
+
+model Position {
+  id                String              @id @default(uuid())
+  
+  // Participant
+  participantId     String
+  participant       Participant         @relation(fields: [participantId], references: [id])
+  
+  // Instrument
+  instrumentId      String
+  instrument        Instrument          @relation(fields: [instrumentId], references: [id])
+  
+  // Position
+  quantity          Float               // Current holding
+  availableQuantity Float               // Available for trading
+  blockedQuantity   Float               @default(0)  // Blocked for settlement
+  
+  // Valuation
+  averageCost       Float?
+  marketValue       Float?
+  unrealizedPnL     Float?
+  
+  // Dates
+  asOfDate          DateTime            @default(now())
+  lastUpdated       DateTime            @updatedAt
+  
+  // Reconciliation
+  csdQuantity       Float?              // CSD reported quantity
+  isReconciled      Boolean             @default(true)
+  reconciliationDate DateTime?
+  
+  @@unique([participantId, instrumentId])
+  @@index([participantId])
+  @@index([instrumentId])
+}
+
+// ============================================================================
+// CORPORATE ACTIONS
+// ============================================================================
+
+model CorporateAction {
+  id                String              @id @default(uuid())
+  actionCode        String              @unique
+  
+  // Instrument
+  instrumentId      String
+  instrument        Instrument          @relation(fields: [instrumentId], references: [id])
+  
+  // Action Type
+  actionType        CorporateActionType
+  
+  // Dates
+  announcementDate  DateTime
+  exDate            DateTime?
+  recordDate        DateTime?
+  paymentDate       DateTime?
+  
+  // Details
+  description       String
+  rate              Float?              // Dividend rate, interest rate
+  amount            Float?              // Total amount
+  currency          String              @default("GHS")
+  
+  // Status
+  status            String              @default("ANNOUNCED")
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  
+  @@index([instrumentId, actionType])
+}
+
+enum CorporateActionType {
+  COUPON_PAYMENT
+  REDEMPTION
+  MATURITY
+  CALL
+  PUT
+  CONVERSION
+  SPLIT
+  CONSOLIDATION
+}
+
+// ============================================================================
+// AUDIT & COMPLIANCE
+// ============================================================================
+
+model ParticipantAuditLog {
+  id                String              @id @default(uuid())
+  participantId     String
+  participant       Participant         @relation(fields: [participantId], references: [id])
+  
+  action            String
+  actionType        String
+  details           Json
+  
+  performedBy       String
+  performedAt       DateTime            @default(now())
+  ipAddress         String?
+  userAgent         String?
+  
+  @@index([participantId, performedAt])
+}
+
+model AuctionAuditLog {
+  id                String              @id @default(uuid())
+  auctionId         String
+  auction           Auction             @relation(fields: [auctionId], references: [id])
+  
+  action            String
+  actionType        String
+  details           Json
+  
+  performedBy       String
+  performedAt       DateTime            @default(now())
+  
+  @@index([auctionId, performedAt])
+}
+
+// ============================================================================
+// EXISTING MODELS (Keep for backward compatibility)
+// ============================================================================
+
+// User, KycDocument, BankAccount, Notification, AuditLog models
+// remain as they are in the current schema
+// (Not duplicated here to keep this focused on new production features)

@@ -1,0 +1,767 @@
+openapi: 3.0.3
+info:
+  title: Constant Treasury - BoG Compliance API
+  description: |
+    Bank of Ghana (BoG) compliant Treasury trading API for Constant Capital Ghana.
+    
+    This API implements the complete Ghana Treasury auction flow:
+    1. Client Order Capture (with KYC/CSD validation)
+    2. Funds Earmark & Availability Checks
+    3. Primary Dealer (PD) Omnibus Submission to BoG
+    4. Auction Result Processing & Client Allocation
+    5. CSD Settlement Instruction Generation
+    6. Settlement Confirmation & Holding Creation
+    7. Regulatory Reporting (BoG, SEC, MoF)
+    
+    **Compliance References:**
+    - Bank of Ghana Primary Dealer Guidelines
+    - Ghana CSD Settlement Procedures
+    - SEC Ghana Trading Rules
+    - Ministry of Finance Auction Calendar
+    
+  version: 1.0.0
+  contact:
+    name: Constant Capital Ghana
+    url: https://constantcap.com.gh
+    email: info@constantcap.com.gh
+
+servers:
+  - url: https://api.constanttreasury.com/v1
+    description: Production
+  - url: https://staging-api.constanttreasury.com/v1
+    description: Staging
+  - url: http://localhost:3000/v1
+    description: Local Development
+
+tags:
+  - name: Client Orders
+    description: Retail/institutional client order capture and management
+  - name: PD Submissions
+    description: Primary Dealer omnibus submissions to BoG
+  - name: Auction Results
+    description: BoG auction result processing and client allocation
+  - name: Settlements
+    description: CSD settlement instruction generation and confirmation
+  - name: Regulatory Reports
+    description: Compliance reporting for BoG, SEC, and MoF
+
+paths:
+  /clients/{clientId}/orders:
+    post:
+      tags:
+        - Client Orders
+      summary: Capture client order (Step 1 & 2)
+      description: |
+        Captures a retail or institutional client order with full validation:
+        - KYC verification check
+        - CSD account validation
+        - Funds availability check
+        - Automatic funds earmark
+        - Audit trail creation
+      operationId: captureClientOrder
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClientOrderDto'
+            example:
+              auctionId: "auction-123"
+              securityCode: "GHA-TB-091"
+              bidType: "NON_COMPETITIVE"
+              amount: 5000
+              csdAccountNumber: "CSD-ACC-12345"
+              paymentMethod: "bank_debit"
+              autoEarmarkFunds: true
+      responses:
+        '201':
+          description: Order captured successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientOrderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /auctions/{auctionId}/pd-submissions:
+    post:
+      tags:
+        - PD Submissions
+      summary: Create PD omnibus submission (Step 3)
+      description: |
+        Aggregates client bids into a Primary Dealer omnibus submission to BoG.
+        - Validates all bids are pending
+        - Generates unique omnibus reference
+        - Signs payload for non-repudiation
+        - Submits to BoG API
+        - Creates immutable audit log
+      operationId: createPdSubmission
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: auctionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePdSubmissionDto'
+            example:
+              pdCode: "PD-CONST-001"
+              omnibusReference: "OM-202511-001"
+              submissionType: "MIXED"
+              bids:
+                - bidId: "bid-1"
+                  investorId: "GHA-123456789"
+                  bidType: "NON_COMPETITIVE"
+                  amount: 5000
+                  csdAccountNumber: "CSD-ACC-12345"
+              signedBy: "cert-001"
+      responses:
+        '200':
+          description: PD submission created and sent to BoG
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PdSubmissionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /webhooks/auction/result:
+    post:
+      tags:
+        - Auction Results
+      summary: Process BoG auction result (Step 4 & 5)
+      description: |
+        Webhook endpoint for BoG to send auction results.
+        - Validates auction exists
+        - Updates auction status to SETTLED
+        - Processes PD allocations
+        - Allocates to individual clients (pro-rata or full)
+        - Sends notifications to clients
+        - Creates allotment records
+      operationId: processAuctionResult
+      security:
+        - bogWebhookAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuctionResultDto'
+            example:
+              auctionId: "auction-123"
+              resultTime: "2025-11-10T12:00:00Z"
+              totalOffered: 1000000
+              totalAllocated: 800000
+              cutoffYield: 24.5
+              weightedAvgYield: 24.3
+              pdAllocations:
+                - pdCode: "PD-CONST-001"
+                  omnibusReference: "OM-202511-001"
+                  allocatedAmount: 200000
+                  clearingYield: 24.3
+              bogRequestId: "BOG-REQ-123"
+      responses:
+        '200':
+          description: Auction results processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuctionResultResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /settlements:
+    post:
+      tags:
+        - Settlements
+      summary: Generate settlement instructions (Step 6)
+      description: |
+        Generates CSD settlement instructions for a batch of allotments.
+        - Creates settlement instruction records
+        - Links to allotments
+        - Prepares for CSD file generation
+      operationId: createSettlementInstructions
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSettlementInstructionDto'
+            example:
+              settlementDate: "2025-11-13"
+              csdBatchId: "CSD-20251113-0007"
+              pdCode: "PD-CONST-001"
+              instructions:
+                - allotmentId: "allot-1"
+                  investorId: "GHA-123456789"
+                  csdAccountNumber: "CSD-ACC-12345"
+                  securityCode: "GHA-TB-091"
+                  amount: 5000
+                  cashAmount: 5000
+                  settlementBankAccount: "ACC-789"
+                  reference: "SETTLE-001"
+      responses:
+        '201':
+          description: Settlement instructions created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementInstructionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /settlements/{csdBatchId}/file:
+    get:
+      tags:
+        - Settlements
+      summary: Generate CSD settlement file
+      description: |
+        Generates CSV settlement file for CSD upload (SFTP).
+        Format: settlement_id,csd_account,instrument_id,quantity,cash_amount,settle_date,participant_id,reference
+      operationId: generateCsdSettlementFile
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: csdBatchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: CSV settlement file
+          content:
+            text/csv:
+              schema:
+                type: string
+              example: |
+                settlement_id,csd_account,instrument_id,quantity,cash_amount,settle_date,participant_id,reference
+                settle-001,CSD-ACC-12345,GHA-TB-091,5000,5000,2025-11-13,PD-CONST-001,SETTLE-001
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /settlements/{settlementId}/confirm:
+    post:
+      tags:
+        - Settlements
+      summary: Confirm settlement (Step 7)
+      description: |
+        Callback from CSD/Settlement Bank to confirm settlement.
+        - Updates settlement instruction status
+        - Updates allotment status to SETTLED
+        - Creates holding for client
+        - Releases earmarked funds
+      operationId: confirmSettlement
+      security:
+        - csdWebhookAuth: []
+      parameters:
+        - name: settlementId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Settlement confirmed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementConfirmationResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /reports/auctions/{auctionId}:
+    get:
+      tags:
+        - Regulatory Reports
+      summary: Generate auction participation report
+      description: |
+        Generates detailed auction participation report for regulatory submission.
+        Includes PD submissions, bid details, allocations, and settlement status.
+      operationId: getAuctionReport
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: auctionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Auction report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuctionReport'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /reports/weekly-position:
+    get:
+      tags:
+        - Regulatory Reports
+      summary: Generate weekly position statement
+      description: |
+        Generates weekly position statement for BoG reporting.
+        Includes total holdings, average yield, and maturity calendar.
+      operationId: getWeeklyPositionReport
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: weekEndDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Weekly position report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklyPositionReport'
+
+  /reports/monthly-compliance:
+    get:
+      tags:
+        - Regulatory Reports
+      summary: Generate monthly compliance report
+      description: |
+        Generates monthly compliance report for SEC/BoG.
+        Includes transaction metrics, KYC compliance, and suspicious activity.
+      operationId: getMonthlyComplianceReport
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Monthly compliance report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonthlyComplianceReport'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    bogWebhookAuth:
+      type: apiKey
+      in: header
+      name: X-BoG-Signature
+    csdWebhookAuth:
+      type: apiKey
+      in: header
+      name: X-CSD-Signature
+
+  schemas:
+    CreateClientOrderDto:
+      type: object
+      required:
+        - auctionId
+        - securityCode
+        - bidType
+        - amount
+        - csdAccountNumber
+        - paymentMethod
+      properties:
+        auctionId:
+          type: string
+          format: uuid
+        securityCode:
+          type: string
+          example: "GHA-TB-091"
+        bidType:
+          type: string
+          enum: [COMPETITIVE, NON_COMPETITIVE]
+        amount:
+          type: number
+          minimum: 100
+        yield:
+          type: number
+          minimum: 0
+          description: Required for COMPETITIVE bids
+        csdAccountNumber:
+          type: string
+        paymentMethod:
+          type: string
+          enum: [bank_debit, wallet, standing_instruction]
+        settlementBankAccount:
+          type: string
+        autoEarmarkFunds:
+          type: boolean
+          default: true
+
+    ClientOrderResponse:
+      type: object
+      properties:
+        bidId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [CAPTURED]
+        earmarked:
+          type: boolean
+        earmarkReference:
+          type: string
+        message:
+          type: string
+
+    CreatePdSubmissionDto:
+      type: object
+      required:
+        - pdCode
+        - omnibusReference
+        - submissionType
+        - bids
+      properties:
+        pdCode:
+          type: string
+        omnibusReference:
+          type: string
+        submissionType:
+          type: string
+          enum: [COMPETITIVE, NON_COMPETITIVE, MIXED]
+        bids:
+          type: array
+          items:
+            $ref: '#/components/schemas/BidSubmissionItem'
+        signedBy:
+          type: string
+
+    BidSubmissionItem:
+      type: object
+      required:
+        - bidId
+        - investorId
+        - bidType
+        - amount
+        - csdAccountNumber
+      properties:
+        bidId:
+          type: string
+          format: uuid
+        investorId:
+          type: string
+        bidType:
+          type: string
+          enum: [COMPETITIVE, NON_COMPETITIVE]
+        amount:
+          type: number
+        yield:
+          type: number
+        csdAccountNumber:
+          type: string
+
+    PdSubmissionResponse:
+      type: object
+      properties:
+        pdSubmissionId:
+          type: string
+          format: uuid
+        omnibusReference:
+          type: string
+        bidCount:
+          type: integer
+        totalAmount:
+          type: number
+        status:
+          type: string
+          enum: [SUBMITTED]
+        bogRequestId:
+          type: string
+
+    AuctionResultDto:
+      type: object
+      required:
+        - auctionId
+        - resultTime
+        - totalOffered
+        - totalAllocated
+        - cutoffYield
+        - weightedAvgYield
+        - pdAllocations
+        - bogRequestId
+      properties:
+        auctionId:
+          type: string
+          format: uuid
+        resultTime:
+          type: string
+          format: date-time
+        totalOffered:
+          type: number
+        totalAllocated:
+          type: number
+        cutoffYield:
+          type: number
+        weightedAvgYield:
+          type: number
+        pdAllocations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PdAllocationItem'
+        bidResults:
+          type: array
+          items:
+            $ref: '#/components/schemas/BidResultItem'
+        bogRequestId:
+          type: string
+
+    PdAllocationItem:
+      type: object
+      properties:
+        pdCode:
+          type: string
+        omnibusReference:
+          type: string
+        allocatedAmount:
+          type: number
+        clearingYield:
+          type: number
+
+    BidResultItem:
+      type: object
+      properties:
+        investorId:
+          type: string
+        bidId:
+          type: string
+        requestedAmount:
+          type: number
+        allocatedAmount:
+          type: number
+        allocatedYield:
+          type: number
+        status:
+          type: string
+          enum: [ALLOCATED, REJECTED, PARTIAL]
+
+    AuctionResultResponse:
+      type: object
+      properties:
+        auctionId:
+          type: string
+        status:
+          type: string
+        pdAllocations:
+          type: integer
+        message:
+          type: string
+
+    CreateSettlementInstructionDto:
+      type: object
+      required:
+        - settlementDate
+        - csdBatchId
+        - pdCode
+        - instructions
+      properties:
+        settlementDate:
+          type: string
+          format: date
+        csdBatchId:
+          type: string
+        pdCode:
+          type: string
+        instructions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SettlementInstructionItem'
+
+    SettlementInstructionItem:
+      type: object
+      properties:
+        allotmentId:
+          type: string
+          format: uuid
+        investorId:
+          type: string
+        csdAccountNumber:
+          type: string
+        securityCode:
+          type: string
+        amount:
+          type: number
+        cashAmount:
+          type: number
+        settlementBankAccount:
+          type: string
+        reference:
+          type: string
+
+    SettlementInstructionResponse:
+      type: object
+      properties:
+        csdBatchId:
+          type: string
+        instructionCount:
+          type: integer
+        status:
+          type: string
+        instructions:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              reference:
+                type: string
+              csdAccountNumber:
+                type: string
+              amount:
+                type: number
+
+    SettlementConfirmationResponse:
+      type: object
+      properties:
+        settlementId:
+          type: string
+        status:
+          type: string
+          enum: [CONFIRMED]
+        message:
+          type: string
+
+    AuctionReport:
+      type: object
+      properties:
+        auctionId:
+          type: string
+        auctionDate:
+          type: string
+          format: date-time
+        securityCode:
+          type: string
+        totalBids:
+          type: integer
+        totalAmount:
+          type: number
+        cutoffYield:
+          type: number
+        pdSubmissions:
+          type: array
+          items:
+            type: object
+        allotments:
+          type: array
+          items:
+            type: object
+        settlementStatus:
+          type: string
+
+    WeeklyPositionReport:
+      type: object
+      properties:
+        weekEndDate:
+          type: string
+          format: date
+        positions:
+          type: array
+          items:
+            type: object
+            properties:
+              securityCode:
+                type: string
+              totalHoldings:
+                type: number
+              totalValue:
+                type: number
+              averageYield:
+                type: number
+
+    MonthlyComplianceReport:
+      type: object
+      properties:
+        month:
+          type: integer
+        year:
+          type: integer
+        totalTransactions:
+          type: integer
+        totalVolume:
+          type: number
+        newInvestors:
+          type: integer
+        kycComplianceRate:
+          type: number
+        suspiciousTransactions:
+          type: integer
+
+    Error:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+        message:
+          type: string
+        error:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

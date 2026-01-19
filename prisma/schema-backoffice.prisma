@@ -1,0 +1,868 @@
+// Constant Capital Ghana - Back Office AI System Schema
+// Intelligence, Analytics & Sales Platform
+
+// ============================================================================
+// AI ANALYTICS ENGINE
+// ============================================================================
+
+model AIAnalytics {
+  id              String   @id @default(uuid())
+  analysisType    AIAnalysisType
+  
+  // Input Data
+  dataSource      String
+  dataSnapshot    Json
+  parameters      Json?
+  
+  // AI Model
+  modelVersion    String
+  modelType       AIModelType
+  confidence      Float
+  
+  // Results
+  prediction      Json
+  insights        String[]
+  recommendations String[]
+  riskFactors     String[]
+  
+  // Validation
+  backtestScore   Float?
+  accuracy        Float?
+  
+  // Metadata
+  generatedAt     DateTime @default(now())
+  validUntil      DateTime?
+  generatedBy     String?
+  
+  @@index([analysisType, generatedAt])
+  @@index([confidence])
+}
+
+enum AIAnalysisType {
+  MARKET_SENTIMENT
+  YIELD_FORECAST
+  LIQUIDITY_ANALYSIS
+  ANOMALY_DETECTION
+  CLIENT_BEHAVIOR
+  CHURN_PREDICTION
+  PORTFOLIO_OPTIMIZATION
+  RISK_ASSESSMENT
+}
+
+enum AIModelType {
+  LSTM
+  TRANSFORMER
+  RANDOM_FOREST
+  GRADIENT_BOOST
+  NEURAL_NETWORK
+  LINEAR_REGRESSION
+  ENSEMBLE
+}
+
+// ============================================================================
+// PORTFOLIO INTELLIGENCE
+// ============================================================================
+
+model ClientPortfolio {
+  id                String   @id @default(uuid())
+  clientId          String
+  
+  // Holdings Summary
+  totalValue        Float
+  totalCost         Float
+  unrealizedPnL     Float
+  realizedPnL       Float
+  cashBalance       Float
+  
+  // Performance Metrics
+  returnYTD         Float
+  return1M          Float
+  return3M          Float
+  return6M          Float
+  return1Y          Float
+  return3Y          Float?
+  returnSinceInception Float?
+  
+  // Risk-Adjusted Returns
+  sharpeRatio       Float?
+  sortinoRatio      Float?
+  informationRatio  Float?
+  
+  // Risk Metrics
+  portfolioYield    Float
+  yieldToMaturity   Float
+  duration          Float
+  modifiedDuration  Float?
+  convexity         Float?
+  var95             Float?    // Value at Risk 95%
+  var99             Float?
+  cvar95            Float?    // Conditional VaR
+  
+  // Allocation
+  tbillAllocation   Float
+  bondAllocation    Float
+  cashAllocation    Float
+  shortTermAlloc    Float     // < 1 year
+  mediumTermAlloc   Float     // 1-5 years
+  longTermAlloc     Float     // > 5 years
+  
+  // Diversification
+  numberOfHoldings  Int
+  herfindahlIndex   Float?    // Concentration measure
+  
+  // AI Insights
+  riskScore         Float     // 0-100
+  diversificationScore Float
+  liquidityScore    Float
+  optimizationSuggestions Json
+  rebalanceNeeded   Boolean   @default(false)
+  
+  // Benchmarks
+  benchmarkReturn   Float?
+  activeReturn      Float?    // vs benchmark
+  trackingError     Float?
+  
+  // Tax
+  taxLossHarvesting Float?    // Potential tax savings
+  taxableGains      Float?
+  
+  asOfDate          DateTime
+  calculatedAt      DateTime  @default(now())
+  
+  @@unique([clientId, asOfDate])
+  @@index([clientId])
+  @@index([riskScore])
+}
+
+model PortfolioHolding {
+  id                String   @id @default(uuid())
+  clientId          String
+  instrumentId      String
+  
+  // Position
+  quantity          Float
+  averageCost       Float
+  totalCost         Float
+  currentValue      Float
+  unrealizedPnL     Float
+  unrealizedPnLPct  Float
+  
+  // Allocation
+  portfolioWeight   Float     // % of portfolio
+  
+  // Risk Contribution
+  durationContribution Float?
+  riskContribution  Float?    // % of portfolio risk
+  
+  // Performance
+  holdingReturn     Float
+  holdingReturnPct  Float
+  
+  // Maturity
+  daysToMaturity    Int?
+  maturityDate      DateTime?
+  
+  asOfDate          DateTime
+  
+  @@index([clientId, asOfDate])
+  @@index([instrumentId])
+}
+
+// ============================================================================
+// TRADING INTELLIGENCE
+// ============================================================================
+
+model TradingIntelligence {
+  id                String   @id @default(uuid())
+  
+  // Instrument
+  instrumentId      String
+  isin              String?
+  
+  // Market Data
+  currentYield      Float
+  bidYield          Float?
+  askYield          Float?
+  lastTradeYield    Float?
+  
+  // Price
+  currentPrice      Float?
+  bidPrice          Float?
+  askPrice          Float?
+  lastTradePrice    Float?
+  
+  // Volume & Liquidity
+  volumeToday       Float
+  volumeYesterday   Float
+  volumeAvg5D       Float
+  volumeAvg20D      Float
+  liquidityScore    Float    // 0-100
+  
+  // Spread Analysis
+  bidAskSpread      Float
+  spreadBps         Float    // Basis points
+  spreadPercentile  Float    // Historical percentile
+  
+  // Market Depth
+  bidSize           Float?
+  askSize           Float?
+  depthScore        Float?
+  
+  // Volatility
+  yieldVolatility   Float?
+  historicalVol20D  Float?
+  
+  // AI Insights
+  tradeSignal       TradeSignal?
+  signalStrength    Float?   // 0-100
+  priceTarget       Float?
+  yieldTarget       Float?
+  confidence        Float?
+  
+  // Execution Quality
+  avgExecutionTime  Float?   // milliseconds
+  fillRate          Float?   // %
+  slippage          Float?   // bps
+  
+  // Comparison
+  vwap              Float?
+  twap              Float?
+  
+  timestamp         DateTime @default(now())
+  
+  @@index([instrumentId, timestamp])
+  @@index([tradeSignal])
+}
+
+enum TradeSignal {
+  STRONG_BUY
+  BUY
+  HOLD
+  SELL
+  STRONG_SELL
+}
+
+model ExecutionAnalytics {
+  id                String   @id @default(uuid())
+  tradeId           String   @unique
+  
+  // Trade Details
+  instrumentId      String
+  side              String   // BUY, SELL
+  quantity          Float
+  executedPrice     Float
+  executedYield     Float?
+  
+  // Benchmarks
+  vwap              Float?
+  twap              Float?
+  arrivalPrice      Float?
+  
+  // Performance
+  slippage          Float    // bps
+  slippageCost      Float    // GHS
+  marketImpact      Float?   // bps
+  
+  // Timing
+  orderTime         DateTime
+  executionTime     DateTime
+  timeToFill        Float    // seconds
+  
+  // Quality Score
+  executionScore    Float    // 0-100
+  
+  // Trader
+  traderId          String
+  
+  @@index([traderId, orderTime])
+  @@index([executionScore])
+}
+
+// ============================================================================
+// SALES INTELLIGENCE
+// ============================================================================
+
+model ClientProfile {
+  id                String   @id @default(uuid())
+  clientId          String   @unique
+  
+  // Demographics
+  clientType        ClientType
+  riskProfile       RiskProfile
+  investmentHorizon InvestmentHorizon
+  ageGroup          String?
+  occupation        String?
+  incomeLevel       String?
+  
+  // Investment Behavior
+  avgInvestmentSize Float
+  totalInvested     Float
+  tradingFrequency  Float    // Trades per month
+  preferredTenor    String[]
+  preferredProducts String[]
+  lastTradeDate     DateTime?
+  firstTradeDate    DateTime?
+  
+  // Engagement
+  loginFrequency    Float    // Logins per month
+  appUsageScore     Float    // 0-100
+  responseRate      Float    // % of advisor calls answered
+  emailOpenRate     Float?
+  lastLoginDate     DateTime?
+  
+  // Relationship
+  relationshipManager String?
+  accountAge        Int      // Days since first trade
+  
+  // AI Scoring
+  lifetimeValue     Float    // Predicted LTV
+  currentValue      Float    // Current AUM
+  churnRisk         Float    // 0-100
+  churnProbability  Float?   // 0-1
+  upsellPotential   Float    // 0-100
+  crossSellScore    Float?
+  nextBestAction    String?  // AI recommendation
+  
+  // Satisfaction
+  npsScore          Int?     // Net Promoter Score
+  satisfactionScore Float?   // 0-100
+  complaintCount    Int      @default(0)
+  
+  // Preferences
+  communicationPref String[] // EMAIL, SMS, CALL, WHATSAPP
+  contactTime       String?  // MORNING, AFTERNOON, EVENING
+  language          String   @default("English")
+  preferredAdvisor  String?
+  
+  // Segmentation
+  segment           String?  // VIP, PREMIUM, STANDARD, INACTIVE
+  tier              String?
+  
+  updatedAt         DateTime @updatedAt
+  
+  @@index([churnRisk])
+  @@index([upsellPotential])
+  @@index([segment])
+  @@index([relationshipManager])
+}
+
+enum ClientType {
+  INDIVIDUAL
+  INSTITUTION
+  CORPORATE
+  RETAIL_ADVISORY
+  FAMILY_OFFICE
+}
+
+enum RiskProfile {
+  VERY_CONSERVATIVE
+  CONSERVATIVE
+  MODERATE
+  AGGRESSIVE
+  VERY_AGGRESSIVE
+}
+
+enum InvestmentHorizon {
+  SHORT_TERM      // < 1 year
+  MEDIUM_TERM     // 1-5 years
+  LONG_TERM       // > 5 years
+}
+
+model SalesOpportunity {
+  id                String   @id @default(uuid())
+  clientId          String
+  
+  // Opportunity
+  opportunityType   OpportunityType
+  productRecommended String
+  productCategory   String?
+  estimatedValue    Float
+  probability       Float    // 0-100
+  
+  // Timing
+  identifiedDate    DateTime @default(now())
+  suggestedDate     DateTime
+  expiryDate        DateTime
+  expectedCloseDate DateTime?
+  
+  // Context
+  trigger           String   // MATURITY, MARKET_MOVE, BEHAVIOR, CAMPAIGN
+  reasoning         String   // AI explanation
+  talkingPoints     String[] // Sales script suggestions
+  objectionHandling String[] // Anticipated objections
+  
+  // Priority
+  priority          Priority
+  score             Float    // 0-100
+  
+  // Status
+  status            OpportunityStatus @default(OPEN)
+  stage             String?  // IDENTIFIED, CONTACTED, QUALIFIED, PROPOSAL, NEGOTIATION
+  assignedTo        String?
+  contactedAt       DateTime?
+  lastContactDate   DateTime?
+  contactCount      Int      @default(0)
+  outcome           String?
+  closeReason       String?
+  
+  // Revenue
+  actualValue       Float?
+  commission        Float?
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  closedAt          DateTime?
+  
+  @@index([status, probability])
+  @@index([assignedTo, status])
+  @@index([priority])
+}
+
+enum OpportunityType {
+  UPSELL
+  CROSS_SELL
+  RETENTION
+  REACTIVATION
+  NEW_PRODUCT
+  PORTFOLIO_REVIEW
+}
+
+enum Priority {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum OpportunityStatus {
+  OPEN
+  IN_PROGRESS
+  WON
+  LOST
+  CANCELLED
+}
+
+model SalesCampaign {
+  id                String   @id @default(uuid())
+  name              String
+  description       String?
+  
+  // Campaign Details
+  campaignType      String   // EMAIL, SMS, CALL, WHATSAPP, EVENT
+  targetSegment     String[]
+  targetCriteria    Json
+  
+  // Content
+  message           String?
+  subject           String?
+  callScript        String?
+  
+  // Timing
+  startDate         DateTime
+  endDate           DateTime
+  
+  // Targeting
+  targetCount       Int
+  sentCount         Int      @default(0)
+  deliveredCount    Int      @default(0)
+  openedCount       Int      @default(0)
+  clickedCount      Int      @default(0)
+  convertedCount    Int      @default(0)
+  
+  // Performance
+  conversionRate    Float?
+  roi               Float?
+  revenue           Float?
+  cost              Float?
+  
+  // Status
+  status            String   @default("DRAFT")
+  
+  createdBy         String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  @@index([status, startDate])
+}
+
+// ============================================================================
+// RISK ANALYTICS
+// ============================================================================
+
+model RiskMonitoring {
+  id                String   @id @default(uuid())
+  
+  // Participant
+  participantId     String
+  participantType   String
+  participantName   String?
+  
+  // Exposure
+  totalExposure     Float
+  netExposure       Float
+  grossExposure     Float
+  concentrationRisk Float    // 0-100
+  counterpartyRisk  Float
+  
+  // Limits
+  positionLimit     Float
+  currentPosition   Float
+  utilizationPct    Float
+  breachStatus      BreachStatus?
+  
+  // Market Risk
+  duration          Float
+  dv01              Float    // Dollar value of 1bp
+  pv01              Float?
+  var95             Float
+  var99             Float?
+  expectedShortfall Float?
+  
+  // Credit Risk
+  creditRating      String?
+  creditScore       Float?
+  defaultProbability Float?
+  
+  // Liquidity Risk
+  liquidityScore    Float
+  daysToLiquidate   Float
+  liquidityBuffer   Float?
+  
+  // Stress Testing
+  stressScenario1   Float?   // -100bp yield shock
+  stressScenario2   Float?   // +100bp yield shock
+  stressScenario3   Float?   // Liquidity crisis
+  
+  // Alerts
+  activeAlerts      String[]
+  alertLevel        AlertLevel
+  alertCount        Int      @default(0)
+  
+  // Compliance
+  regulatoryStatus  String?
+  complianceScore   Float?
+  
+  asOfDate          DateTime @default(now())
+  calculatedAt      DateTime @default(now())
+  
+  @@index([participantId, asOfDate])
+  @@index([alertLevel])
+  @@index([breachStatus])
+}
+
+enum BreachStatus {
+  NONE
+  WARNING
+  SOFT_BREACH
+  HARD_BREACH
+}
+
+enum AlertLevel {
+  GREEN
+  YELLOW
+  ORANGE
+  RED
+}
+
+model RiskAlert {
+  id                String   @id @default(uuid())
+  
+  // Alert Details
+  alertType         RiskAlertType
+  severity          AlertLevel
+  
+  // Subject
+  participantId     String?
+  instrumentId      String?
+  
+  // Description
+  title             String
+  description       String
+  recommendation    String?
+  
+  // Thresholds
+  threshold         Float?
+  currentValue      Float?
+  breachAmount      Float?
+  
+  // Status
+  status            String   @default("ACTIVE")
+  acknowledgedBy    String?
+  acknowledgedAt    DateTime?
+  resolvedAt        DateTime?
+  
+  // Notification
+  notifiedUsers     String[]
+  notifiedAt        DateTime?
+  
+  createdAt         DateTime @default(now())
+  
+  @@index([status, severity])
+  @@index([participantId])
+}
+
+enum RiskAlertType {
+  POSITION_LIMIT
+  CONCENTRATION
+  LIQUIDITY
+  VAR_BREACH
+  CREDIT_DOWNGRADE
+  MARKET_VOLATILITY
+  SETTLEMENT_FAIL
+  COMPLIANCE_BREACH
+}
+
+// ============================================================================
+// REPORTING SUITE
+// ============================================================================
+
+model Report {
+  id                String   @id @default(uuid())
+  reportCode        String   @unique
+  reportType        ReportType
+  reportCategory    ReportCategory
+  
+  // Scope
+  participantId     String?
+  clientId          String?
+  dateFrom          DateTime
+  dateTo            DateTime
+  
+  // Content
+  title             String
+  summary           String?
+  executiveSummary  String?
+  data              Json
+  charts            Json?
+  tables            Json?
+  insights          String[]
+  recommendations   String[]
+  
+  // Format
+  format            ReportFormat
+  fileUrl           String?
+  fileSize          Int?
+  
+  // Distribution
+  recipients        String[]
+  sentAt            DateTime?
+  viewedBy          String[]
+  downloadedBy      String[]
+  
+  // Schedule
+  isScheduled       Boolean  @default(false)
+  schedule          String?  // DAILY, WEEKLY, MONTHLY, QUARTERLY
+  nextRunDate       DateTime?
+  
+  // Status
+  status            ReportStatus @default("DRAFT")
+  generatedBy       String
+  approvedBy        String?
+  approvedAt        DateTime?
+  
+  // Metadata
+  parameters        Json?
+  executionTime     Float?   // seconds
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  @@index([reportType, createdAt])
+  @@index([status])
+  @@index([clientId])
+}
+
+enum ReportType {
+  // Regulatory
+  BOG_DAILY_POSITION
+  BOG_AUCTION_SUMMARY
+  BOG_MARKET_ACTIVITY
+  GSE_TRADE_REPORT
+  SEC_TRANSACTION_REPORT
+  CSD_RECONCILIATION
+  
+  // Management
+  DAILY_TRADING_SUMMARY
+  DAILY_PNL
+  WEEKLY_PERFORMANCE
+  MONTHLY_FINANCIALS
+  QUARTERLY_REVIEW
+  ANNUAL_REPORT
+  
+  // Client
+  PORTFOLIO_STATEMENT
+  PERFORMANCE_REPORT
+  TAX_CERTIFICATE
+  TRADE_CONFIRMATION
+  ACCOUNT_STATEMENT
+  
+  // Analytics
+  MARKET_INTELLIGENCE
+  RISK_DASHBOARD
+  SALES_PIPELINE
+  CLIENT_ANALYTICS
+  EXECUTION_QUALITY
+  PEER_COMPARISON
+}
+
+enum ReportCategory {
+  REGULATORY
+  MANAGEMENT
+  CLIENT
+  ANALYTICS
+  COMPLIANCE
+  OPERATIONS
+}
+
+enum ReportFormat {
+  PDF
+  EXCEL
+  CSV
+  JSON
+  HTML
+}
+
+enum ReportStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  SENT
+  ARCHIVED
+}
+
+// ============================================================================
+// ADVISORY ASSISTANT
+// ============================================================================
+
+model AdvisoryRecommendation {
+  id                String   @id @default(uuid())
+  recommendationCode String  @unique
+  clientId          String
+  
+  // Recommendation
+  recommendationType RecommendationType
+  instrumentId      String?
+  quantity          Float?
+  targetYield       Float?
+  targetPrice       Float?
+  
+  // Rationale
+  reasoning         String   // AI-generated explanation
+  marketContext     String   // Current market conditions
+  clientContext     String   // Client-specific factors
+  benefits          String[]
+  risks             String[]
+  
+  // Financial Impact
+  estimatedReturn   Float?
+  estimatedYield    Float?
+  expectedDuration  Float?
+  riskScore         Float?
+  
+  // Timing
+  timeHorizon       String?
+  urgency           Priority
+  validUntil        DateTime
+  
+  // Confidence
+  confidence        Float    // 0-100
+  modelVersion      String
+  dataQuality       Float?
+  
+  // Compliance
+  suitabilityCheck  Boolean
+  suitabilityScore  Float?
+  regulatoryNotes   String?
+  disclosures       String[]
+  
+  // Alternative Options
+  alternatives      Json?
+  
+  // Status
+  status            RecommendationStatus @default("PENDING")
+  presentedAt       DateTime?
+  presentedBy       String?
+  clientResponse    String?
+  responseDate      DateTime?
+  executed          Boolean  @default(false)
+  executedAt        DateTime?
+  
+  // Follow-up
+  followUpDate      DateTime?
+  followUpNotes     String?
+  
+  createdAt         DateTime @default(now())
+  expiresAt         DateTime
+  
+  @@index([clientId, status])
+  @@index([confidence])
+}
+
+enum RecommendationType {
+  BUY
+  SELL
+  REBALANCE
+  HOLD
+  SWITCH
+  INCREASE_ALLOCATION
+  DECREASE_ALLOCATION
+  DIVERSIFY
+  TAX_HARVEST
+}
+
+enum RecommendationStatus {
+  PENDING
+  PRESENTED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  EXECUTED
+}
+
+model MarketInsight {
+  id                String   @id @default(uuid())
+  
+  // Insight Details
+  insightType       InsightType
+  title             String
+  summary           String
+  fullAnalysis      String?
+  
+  // Impact
+  impactLevel       Priority
+  affectedInstruments String[]
+  affectedClients   String[]
+  
+  // Recommendations
+  actionItems       String[]
+  opportunities     String[]
+  risks             String[]
+  
+  // Source
+  dataSource        String[]
+  confidence        Float
+  
+  // Distribution
+  targetAudience    String[] // MANAGERS, TRADERS, ANALYSTS, ADVISORS
+  notifiedUsers     String[]
+  
+  // Status
+  status            String   @default("ACTIVE")
+  expiresAt         DateTime?
+  
+  createdAt         DateTime @default(now())
+  
+  @@index([insightType, createdAt])
+  @@index([impactLevel])
+}
+
+enum InsightType {
+  YIELD_MOVEMENT
+  LIQUIDITY_CHANGE
+  MARKET_OPPORTUNITY
+  RISK_ALERT
+  REGULATORY_UPDATE
+  ECONOMIC_INDICATOR
+  CLIENT_BEHAVIOR
+  COMPETITIVE_INTELLIGENCE
+}

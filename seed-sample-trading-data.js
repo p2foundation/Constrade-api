@@ -1,0 +1,410 @@
+const { PrismaClient } = require('@prisma/client');
+
+const prisma = new PrismaClient();
+
+async function seedSampleTradingData() {
+  console.log('🌱 Seeding sample trading data for 4-category system...');
+
+  try {
+    // Create sample securities for each category
+    const securities = await Promise.all([
+      // Treasury Bills (short-term)
+      prisma.security.create({
+        data: {
+          code: 'TB091D2025',
+          name: '91-Day Treasury Bill',
+          type: 'TREASURY_BILL',
+          issueDate: new Date('2025-01-01'),
+          maturityDate: new Date('2025-04-01'),
+          couponRate: 0,
+          faceValue: 1000,
+          minDenomination: 1000,
+          isActive: true,
+        },
+      }),
+      prisma.security.create({
+        data: {
+          code: 'TB182D2025',
+          name: '182-Day Treasury Bill',
+          type: 'TREASURY_BILL',
+          issueDate: new Date('2025-01-01'),
+          maturityDate: new Date('2025-07-01'),
+          couponRate: 0,
+          faceValue: 1000,
+          minDenomination: 1000,
+          isActive: true,
+        },
+      }),
+      prisma.security.create({
+        data: {
+          code: 'TB364D2025',
+          name: '364-Day Treasury Bill',
+          type: 'TREASURY_BILL',
+          issueDate: new Date('2025-01-01'),
+          maturityDate: new Date('2026-01-01'),
+          couponRate: 0,
+          faceValue: 1000,
+          minDenomination: 1000,
+          isActive: true,
+        },
+      }),
+
+      // Government Bonds (long-term)
+      prisma.security.create({
+        data: {
+          code: 'GB2Y2025',
+          name: '2-Year Government Bond',
+          type: 'TREASURY_BOND',
+          issueDate: new Date('2025-01-01'),
+          maturityDate: new Date('2027-01-01'),
+          couponRate: 18.5,
+          faceValue: 1000,
+          minDenomination: 50000,
+          isActive: true,
+        },
+      }),
+      prisma.security.create({
+        data: {
+          code: 'GB5Y2025',
+          name: '5-Year Government Bond',
+          type: 'TREASURY_BOND',
+          issueDate: new Date('2025-01-01'),
+          maturityDate: new Date('2030-01-01'),
+          couponRate: 19.25,
+          faceValue: 1000,
+          minDenomination: 50000,
+          isActive: true,
+        },
+      }),
+      prisma.security.create({
+        data: {
+          code: 'GB10Y2025',
+          name: '10-Year Government Bond',
+          type: 'TREASURY_BOND',
+          issueDate: new Date('2025-01-01'),
+          maturityDate: new Date('2035-01-01'),
+          couponRate: 20.0,
+          faceValue: 1000,
+          minDenomination: 50000,
+          isActive: true,
+        },
+      }),
+
+      // Repo Agreements
+      prisma.security.create({
+        data: {
+          code: 'REPO7D2025',
+          name: '7-Day Repo Agreement',
+          type: 'REPO_AGREEMENT',
+          issueDate: new Date('2025-01-01'),
+          maturityDate: new Date('2025-01-08'),
+          couponRate: 15.5,
+          faceValue: 1000000,
+          minDenomination: 1000000,
+          repoRate: 15.5,
+          haircutPercent: 2.0,
+          isActive: true,
+        },
+      }),
+      prisma.security.create({
+        data: {
+          code: 'REPO30D2025',
+          name: '30-Day Repo Agreement',
+          type: 'REPO_AGREEMENT',
+          issueDate: new Date('2025-01-01'),
+          maturityDate: new Date('2025-01-31'),
+          couponRate: 16.0,
+          faceValue: 1000000,
+          minDenomination: 1000000,
+          repoRate: 16.0,
+          haircutPercent: 3.0,
+          isActive: true,
+        },
+      }),
+
+      // Corporate Bonds
+      prisma.security.create({
+        data: {
+          code: 'CORPTEL2025',
+          name: 'Ghana Telecom 5-Year Bond',
+          type: 'CORPORATE_BOND',
+          issueDate: new Date('2025-01-01'),
+          maturityDate: new Date('2030-01-01'),
+          couponRate: 22.5,
+          faceValue: 1000,
+          minDenomination: 100000,
+          issuerName: 'Ghana Telecom Ltd',
+          creditRating: 'AA-',
+          sector: 'TELECOMMUNICATIONS',
+          isActive: true,
+        },
+      }),
+      prisma.security.create({
+        data: {
+          code: 'CORPBANK2025',
+          name: 'Commercial Bank 7-Year Bond',
+          type: 'CORPORATE_BOND',
+          issueDate: new Date('2025-01-01'),
+          maturityDate: new Date('2032-01-01'),
+          couponRate: 24.0,
+          faceValue: 1000,
+          minDenomination: 100000,
+          issuerName: 'Commercial Bank Ghana',
+          creditRating: 'A+',
+          sector: 'BANKING',
+          isActive: true,
+        },
+      }),
+    ]);
+
+    console.log(`✅ Created ${securities.length} sample securities`);
+
+    // Create sample auctions for Treasury Bills
+    const treasuryBillAuctions = await Promise.all([
+      prisma.auction.create({
+        data: {
+          securityId: securities[0].id, // 91-Day TB
+          auctionDate: new Date('2025-01-15'),
+          settlementDate: new Date('2025-01-17'),
+          status: 'OPEN',
+          totalBids: 45,
+          totalAmount: 250000000,
+          minBidAmount: 1000,
+          maxBidAmount: 10000000,
+          cutoffYield: 14.75,
+          weightedAvgYield: 14.82,
+          notes: 'Weekly auction',
+        },
+      }),
+      prisma.auction.create({
+        data: {
+          securityId: securities[1].id, // 182-Day TB
+          auctionDate: new Date('2025-01-08'),
+          settlementDate: new Date('2025-01-10'),
+          status: 'CLOSED',
+          totalBids: 38,
+          totalAmount: 180000000,
+          minBidAmount: 1000,
+          maxBidAmount: 10000000,
+          cutoffYield: 15.25,
+          weightedAvgYield: 15.31,
+          notes: 'Bi-weekly auction',
+        },
+      }),
+    ]);
+
+    // Create sample auctions for Government Bonds
+    const governmentBondAuctions = await Promise.all([
+      prisma.auction.create({
+        data: {
+          securityId: securities[3].id, // 2-Year Bond
+          auctionDate: new Date('2025-01-10'),
+          settlementDate: new Date('2025-01-14'),
+          status: 'OPEN',
+          totalBids: 22,
+          totalAmount: 150000000,
+          minBidAmount: 50000,
+          maxBidAmount: 50000000,
+          cutoffYield: 18.25,
+          weightedAvgYield: 18.30,
+          notes: 'Monthly bond auction',
+        },
+      }),
+      prisma.auction.create({
+        data: {
+          securityId: securities[4].id, // 5-Year Bond
+          auctionDate: new Date('2025-01-03'),
+          settlementDate: new Date('2025-01-07'),
+          status: 'CLOSED',
+          totalBids: 18,
+          totalAmount: 200000000,
+          minBidAmount: 50000,
+          maxBidAmount: 50000000,
+          cutoffYield: 19.15,
+          weightedAvgYield: 19.22,
+          notes: 'Quarterly bond auction',
+        },
+      }),
+    ]);
+
+    // Create sample repo agreements
+    const repoAgreements = await Promise.all([
+      prisma.repoAgreement.create({
+        data: {
+          securityId: securities[6].id, // 7-Day Repo
+          borrowerId: 'test-user-1',
+          lenderId: 'test-user-2',
+          principalAmount: 100000000,
+          repoRate: 15.5,
+          haircutPercent: 2.0,
+          collateralValue: 102000000,
+          repoPrice: 1020000, // Price per unit of collateral
+          startDate: new Date('2025-01-15'),
+          maturityDate: new Date('2025-01-22'),
+          term: 'OVERNIGHT',
+          status: 'ACTIVE',
+          agreementNumber: 'REPO-2025-001',
+        },
+      }),
+      prisma.repoAgreement.create({
+        data: {
+          securityId: securities[7].id, // 30-Day Repo
+          borrowerId: 'test-user-3',
+          lenderId: 'test-user-1',
+          principalAmount: 75000000,
+          repoRate: 16.0,
+          haircutPercent: 3.0,
+          collateralValue: 77250000,
+          repoPrice: 772500, // Price per unit of collateral
+          startDate: new Date('2025-01-10'),
+          maturityDate: new Date('2025-02-09'),
+          term: 'TERM_30_DAYS',
+          status: 'ACTIVE',
+          agreementNumber: 'REPO-2025-002',
+        },
+      }),
+    ]);
+
+    // Create sample corporate bond issues
+    const corporateBondIssues = await Promise.all([
+      prisma.corporateBondIssue.create({
+        data: {
+          securityId: securities[8].id, // Ghana Telecom
+          issuerId: 'corp-issuer-1',
+          issuerName: 'Ghana Telecom Ltd',
+          issuerSector: 'TELECOMMUNICATIONS',
+          issueSize: 500000000,
+          issuePrice: 99.5,
+          couponType: 'FIXED',
+          couponRate: 22.5,
+          frequency: 'SEMI_ANNUAL',
+          announcementDate: new Date('2025-01-01'),
+          bookbuildingStart: new Date('2025-01-05'),
+          bookbuildingEnd: new Date('2025-01-15'),
+          pricingDate: new Date('2025-01-16'),
+          allocationDate: new Date('2025-01-17'),
+          listingDate: new Date('2025-01-20'),
+          status: 'BOOKBUILDING',
+          prospectusUrl: 'https://example.com/prospectus-tel.pdf',
+          isinCode: 'GH0001234567',
+          listingVenue: 'Ghana Stock Exchange',
+        },
+      }),
+      prisma.corporateBondIssue.create({
+        data: {
+          securityId: securities[9].id, // Commercial Bank
+          issuerId: 'corp-issuer-2',
+          issuerName: 'Commercial Bank Ghana',
+          issuerSector: 'BANKING',
+          issueSize: 300000000,
+          issuePrice: 98.75,
+          couponType: 'FIXED',
+          couponRate: 24.0,
+          frequency: 'ANNUAL',
+          announcementDate: new Date('2025-01-08'),
+          bookbuildingStart: new Date('2025-01-12'),
+          bookbuildingEnd: new Date('2025-01-22'),
+          pricingDate: new Date('2025-01-23'),
+          allocationDate: new Date('2025-01-24'),
+          listingDate: new Date('2025-01-27'),
+          status: 'BOOKBUILDING',
+          prospectusUrl: 'https://example.com/prospectus-bank.pdf',
+          isinCode: 'GH0007654321',
+          listingVenue: 'Ghana Stock Exchange',
+        },
+      }),
+    ]);
+
+    // Create some sample trades for statistics
+    const today = new Date();
+    const trades = await Promise.all([
+      // Treasury Bill trades
+      prisma.trade.create({
+        data: {
+          tradeNumber: 'TRD-2025-0001',
+          buyOrderId: 'order-1',
+          sellOrderId: 'order-2',
+          securityId: securities[0].id,
+          quantity: 1000000,
+          price: 985.25,
+          amount: 985250000,
+          buyerId: 'test-user-1',
+          sellerId: 'test-user-2',
+          status: 'EXECUTED',
+          settlementDate: new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000),
+          tradeDate: today,
+          commission: 9852.50,
+          stampDuty: 0,
+          secFee: 4926.25,
+          gseFee: 1970.50,
+          totalFees: 16749.25,
+          netAmount: 985233250.75,
+        },
+      }),
+      // Government Bond trades
+      prisma.trade.create({
+        data: {
+          tradeNumber: 'TRD-2025-0002',
+          buyOrderId: 'order-3',
+          sellOrderId: 'order-4',
+          securityId: securities[3].id,
+          quantity: 500000,
+          price: 982.50,
+          amount: 491250000,
+          buyerId: 'test-user-2',
+          sellerId: 'test-user-3',
+          status: 'EXECUTED',
+          settlementDate: new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000),
+          tradeDate: today,
+          commission: 4912.50,
+          stampDuty: 0,
+          secFee: 2456.25,
+          gseFee: 982.50,
+          totalFees: 8351.25,
+          netAmount: 491241648.75,
+        },
+      }),
+      // Corporate Bond trades
+      prisma.trade.create({
+        data: {
+          tradeNumber: 'TRD-2025-0003',
+          buyOrderId: 'order-5',
+          sellOrderId: 'order-6',
+          securityId: securities[8].id,
+          quantity: 200000,
+          price: 995.00,
+          amount: 199000000,
+          buyerId: 'test-user-3',
+          sellerId: 'test-user-1',
+          status: 'EXECUTED',
+          settlementDate: new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000),
+          tradeDate: today,
+          commission: 1990.00,
+          stampDuty: 0,
+          secFee: 995.00,
+          gseFee: 398.00,
+          totalFees: 3383.00,
+          netAmount: 198996617.00,
+        },
+      }),
+    ]);
+
+    console.log('✅ Sample trading data created successfully!');
+    console.log('\n📊 Data Summary:');
+    console.log(`  • Securities: ${securities.length} (3 TB, 3 GB, 2 Repo, 2 Corporate)`);
+    console.log(`  • Treasury Bill Auctions: ${treasuryBillAuctions.length}`);
+    console.log(`  • Government Bond Auctions: ${governmentBondAuctions.length}`);
+    console.log(`  • Repo Agreements: ${repoAgreements.length}`);
+    console.log(`  • Corporate Bond Issues: ${corporateBondIssues.length}`);
+    console.log(`  • Trades Today: ${trades.length}`);
+    console.log('\n🎉 Ready to test the 4-category trading system!');
+
+  } catch (error) {
+    console.error('❌ Error seeding sample data:', error);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+// Run the seeding
+seedSampleTradingData();

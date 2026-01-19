@@ -1,0 +1,124 @@
+### TreasuryDirect Ghana API - Authentication Tests
+### Use with REST Client extension in VS Code
+
+@baseUrl = http://localhost:3001
+@contentType = application/json
+
+### 1. Register Individual User
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "john.individual@example.com",
+  "password": "SecurePass123!",
+  "firstName": "John",
+  "lastName": "Individual",
+  "phone": "+233244123456",
+  "accountType": "INDIVIDUAL"
+}
+
+### 2. Register Institution User
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "institution@example.com",
+  "password": "SecurePass123!",
+  "firstName": "Ghana",
+  "lastName": "Bank",
+  "phone": "+233302123456",
+  "accountType": "INSTITUTION"
+}
+
+### 3. Register Retail User
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "retail@example.com",
+  "password": "SecurePass123!",
+  "firstName": "Retail",
+  "lastName": "Advisory",
+  "phone": "+233501234567",
+  "accountType": "RETAIL"
+}
+
+### 4. Register Corporate User
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "corporate@example.com",
+  "password": "SecurePass123!",
+  "firstName": "Corporate",
+  "lastName": "Treasury",
+  "phone": "+233261234567",
+  "accountType": "CORPORATE"
+}
+
+### 5. Login - Individual User
+# @name loginIndividual
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "john.individual@example.com",
+  "password": "SecurePass123!"
+}
+
+### 6. Login - Institution User
+# @name loginInstitution
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "institution@example.com",
+  "password": "SecurePass123!"
+}
+
+### 7. Get Profile (use token from login)
+@accessToken = YOUR_ACCESS_TOKEN_HERE
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer {{accessToken}}
+
+### 8. Refresh Token
+@refreshToken = YOUR_REFRESH_TOKEN_HERE
+POST {{baseUrl}}/auth/refresh
+Authorization: Bearer {{refreshToken}}
+
+### 9. Logout
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{accessToken}}
+
+### 10. Test Invalid Login
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "wrong@example.com",
+  "password": "WrongPassword123!"
+}
+
+### 11. Test Weak Password (should fail validation)
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "weak@example.com",
+  "password": "weak",
+  "firstName": "Weak",
+  "lastName": "Password",
+  "accountType": "INDIVIDUAL"
+}
+
+### 12. Test Duplicate Email (should fail)
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "john.individual@example.com",
+  "password": "SecurePass123!",
+  "firstName": "Duplicate",
+  "lastName": "User",
+  "accountType": "INDIVIDUAL"
+}

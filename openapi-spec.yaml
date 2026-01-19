@@ -1,0 +1,891 @@
+openapi: 3.0.3
+info:
+  title: TreasuryDirect Ghana API
+  description: |
+    # Ghana's Premier Digital Government Securities Trading Platform
+    
+    **Powered by Constant Capital Ghana**
+    
+    ## Overview
+    TreasuryDirect Ghana provides a comprehensive API for trading government securities,
+    aligned with Bank of Ghana (BoG), Ghana Stock Exchange (GSE), and Central Securities
+    Depository (CSD) requirements.
+    
+    ## Key Features
+    - Primary Market: BoG Treasury Auctions
+    - Secondary Market: GSE Trading
+    - Settlement: CSD Integration
+    - Compliance: Automated Regulatory Reporting
+    - AI Analytics: Portfolio Intelligence
+    
+    ## Authentication
+    All endpoints require JWT Bearer token authentication except registration and login.
+    
+    ## Base URL
+    - Development: `http://localhost:3001`
+    - Production: `https://api.treasurydirect.gh`
+    
+  version: 1.0.0
+  contact:
+    name: Constant Capital Ghana
+    url: https://constantcap.com.gh
+    email: support@constantcap.com.gh
+  license:
+    name: Proprietary
+    url: https://constantcap.com.gh/terms
+
+servers:
+  - url: http://localhost:3001
+    description: Development server
+  - url: https://api.treasurydirect.gh
+    description: Production server
+
+tags:
+  - name: Authentication
+    description: User authentication and session management
+  - name: Primary Dealers
+    description: BoG Primary Dealer management
+  - name: Auctions
+    description: Treasury auction system (BoG primary market)
+  - name: Bids
+    description: Competitive and non-competitive bidding
+  - name: Securities
+    description: Treasury Bills and Bonds management
+  - name: Portfolio
+    description: Client portfolio and holdings
+  - name: Settlements
+    description: CSD settlement and clearing
+  - name: KYC
+    description: Know Your Customer verification
+  - name: Payments
+    description: Payment processing and reconciliation
+  - name: Reports
+    description: Regulatory and management reporting
+  - name: Back Office
+    description: AI analytics and intelligence
+
+security:
+  - BearerAuth: []
+
+paths:
+  # ============================================================================
+  # AUTHENTICATION
+  # ============================================================================
+  /auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register new user
+      description: |
+        Register a new user account with specified account type.
+        
+        **Account Types:**
+        - INDIVIDUAL: Retail investors
+        - INSTITUTION: Banks, pension funds, insurance companies
+        - RETAIL: Financial advisory firms
+        - CORPORATE: Corporate treasury teams
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterDto'
+            examples:
+              individual:
+                summary: Individual Investor
+                value:
+                  email: john.doe@example.com
+                  password: SecurePass123!
+                  firstName: John
+                  lastName: Doe
+                  phone: "+233244123456"
+                  accountType: INDIVIDUAL
+              institution:
+                summary: Institutional Investor
+                value:
+                  email: treasury@ghanabank.com
+                  password: SecurePass123!
+                  firstName: Ghana
+                  lastName: Bank
+                  phone: "+233302123456"
+                  accountType: INSTITUTION
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: User login
+      description: Authenticate user and receive JWT tokens
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginDto'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/profile:
+    get:
+      tags: [Authentication]
+      summary: Get user profile
+      description: Retrieve authenticated user's profile information
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/refresh:
+    post:
+      tags: [Authentication]
+      summary: Refresh access token
+      description: Get new access token using refresh token
+      security:
+        - RefreshToken: []
+      responses:
+        '200':
+          description: Tokens refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: User logout
+      description: Invalidate refresh token and logout user
+      responses:
+        '200':
+          description: Logout successful
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ============================================================================
+  # PRIMARY DEALERS (BoG)
+  # ============================================================================
+  /api/v1/participants/pd:
+    get:
+      tags: [Primary Dealers]
+      summary: List authorized Primary Dealers
+      description: Get list of BoG-authorized Primary Dealers
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [ACTIVE, SUSPENDED, REVOKED]
+      responses:
+        '200':
+          description: List of Primary Dealers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PrimaryDealer'
+
+    post:
+      tags: [Primary Dealers]
+      summary: Register Primary Dealer
+      description: Register new Primary Dealer (BoG admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterPDDto'
+      responses:
+        '201':
+          description: PD registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrimaryDealer'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  # ============================================================================
+  # AUCTIONS (BoG Primary Market)
+  # ============================================================================
+  /api/v1/auctions:
+    get:
+      tags: [Auctions]
+      summary: List auctions
+      description: |
+        Get list of treasury auctions with filtering options.
+        
+        **Auction Phases:**
+        - ANNOUNCED: Published in calendar
+        - BIDDING_OPEN: Accepting bids
+        - BIDDING_CLOSED: Bids locked
+        - ALLOCATED: Results computed
+        - SETTLED: Settlement complete
+      parameters:
+        - name: phase
+          in: query
+          schema:
+            type: string
+            enum: [ANNOUNCED, BIDDING_OPEN, BIDDING_CLOSED, ALLOCATED, SETTLED]
+        - name: auctionType
+          in: query
+          schema:
+            type: string
+            enum: [TREASURY_BILL, TREASURY_BOND]
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: List of auctions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Auction'
+
+    post:
+      tags: [Auctions]
+      summary: Create auction
+      description: Create new treasury auction (BoG only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAuctionDto'
+      responses:
+        '201':
+          description: Auction created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auction'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/v1/auctions/{auctionId}:
+    get:
+      tags: [Auctions]
+      summary: Get auction details
+      parameters:
+        - name: auctionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Auction details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auction'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/auctions/{auctionId}/bids:
+    post:
+      tags: [Bids]
+      summary: Submit bid
+      description: |
+        Submit competitive or non-competitive bid to auction.
+        
+        **Bid Types:**
+        - COMPETITIVE: Specify yield/price
+        - NON_COMPETITIVE: Accept clearing yield
+        
+        **Requirements:**
+        - Must be authorized Primary Dealer for wholesale auctions
+        - Bid amount must meet minimum requirements
+        - Bids must be submitted before auction close
+      parameters:
+        - name: auctionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitBidDto'
+            examples:
+              competitive:
+                summary: Competitive Bid
+                value:
+                  bidType: COMPETITIVE
+                  amount: 1000000
+                  yield: 24.50
+                  clientRef: "CLIENT-001"
+              nonCompetitive:
+                summary: Non-Competitive Bid
+                value:
+                  bidType: NON_COMPETITIVE
+                  amount: 500000
+      responses:
+        '201':
+          description: Bid submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bid'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    get:
+      tags: [Bids]
+      summary: Get auction bids
+      description: Get bids for auction (own bids only, unless admin)
+      parameters:
+        - name: auctionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of bids
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Bid'
+
+  /api/v1/auctions/{auctionId}/allocate:
+    post:
+      tags: [Auctions]
+      summary: Allocate auction
+      description: |
+        Run allocation engine and compute results (BoG only).
+        
+        **Allocation Methods:**
+        - UNIFORM_PRICE: Single clearing price
+        - DISCRIMINATIVE: Pay your bid price
+        - PRO_RATA: Proportional allocation when oversubscribed
+      parameters:
+        - name: auctionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Allocation complete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AllocationResult'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/v1/auctions/{auctionId}/results:
+    get:
+      tags: [Auctions]
+      summary: Get auction results
+      description: Get allocation results and statistics
+      parameters:
+        - name: auctionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Auction results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuctionResults'
+
+  # ============================================================================
+  # SETTLEMENTS (CSD Integration)
+  # ============================================================================
+  /api/v1/settlements/instructions:
+    post:
+      tags: [Settlements]
+      summary: Create settlement instruction
+      description: |
+        Create settlement instruction for CSD processing.
+        
+        **Settlement Flow:**
+        1. Instruction created
+        2. Submitted to CSD (batch file by 4:20pm)
+        3. CSD accepts/rejects
+        4. Bank confirms payment
+        5. Final settlement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSettlementDto'
+      responses:
+        '201':
+          description: Settlement instruction created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settlement'
+
+  /api/v1/settlements/{settlementId}/status:
+    get:
+      tags: [Settlements]
+      summary: Get settlement status
+      description: Query settlement status from CSD
+      parameters:
+        - name: settlementId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Settlement status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettlementStatus'
+
+  /api/v1/settlements/batch/generate:
+    post:
+      tags: [Settlements]
+      summary: Generate CSD batch file
+      description: |
+        Generate daily settlement file for CSD upload.
+        Must be submitted by 4:20pm cutoff.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                settlementDate:
+                  type: string
+                  format: date
+      responses:
+        '200':
+          description: Batch file generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  batchId:
+                    type: string
+                  fileUrl:
+                    type: string
+                  recordCount:
+                    type: integer
+                  totalValue:
+                    type: number
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    RefreshToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Authentication Schemas
+    RegisterDto:
+      type: object
+      required: [email, password, firstName, lastName]
+      properties:
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$'
+          example: SecurePass123!
+        firstName:
+          type: string
+          example: John
+        lastName:
+          type: string
+          example: Doe
+        phone:
+          type: string
+          example: "+233244123456"
+        ghanaCardNumber:
+          type: string
+          example: GHA-123456789-0
+        accountType:
+          type: string
+          enum: [INDIVIDUAL, INSTITUTION, RETAIL, CORPORATE]
+          default: INDIVIDUAL
+
+    LoginDto:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        refreshToken:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [SUPER_ADMIN, ADMIN, USER, INSTITUTION, PRIMARY_DEALER, COMPLIANCE_OFFICER, DEVELOPER, ANALYST]
+        accountType:
+          type: string
+          enum: [INDIVIDUAL, INSTITUTION, RETAIL, CORPORATE]
+        status:
+          type: string
+          enum: [PENDING, ACTIVE, SUSPENDED, REJECTED]
+        isKycVerified:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    # Primary Dealer Schemas
+    PrimaryDealer:
+      type: object
+      properties:
+        id:
+          type: string
+        pdCode:
+          type: string
+          example: PD-ABSA-001
+        legalName:
+          type: string
+        isPrimaryDealer:
+          type: boolean
+        pdAuthDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED, REVOKED]
+
+    RegisterPDDto:
+      type: object
+      required: [legalName, pdCode]
+      properties:
+        legalName:
+          type: string
+        pdCode:
+          type: string
+        mtlsCertificate:
+          type: string
+        allowedIPs:
+          type: array
+          items:
+            type: string
+
+    # Auction Schemas
+    Auction:
+      type: object
+      properties:
+        id:
+          type: string
+        auctionCode:
+          type: string
+          example: BOG-2025-TB-001
+        auctionType:
+          type: string
+          enum: [TREASURY_BILL, TREASURY_BOND]
+        targetAmount:
+          type: number
+          example: 500000000
+        tenor:
+          type: integer
+          example: 91
+        biddingOpenDate:
+          type: string
+          format: date-time
+        biddingCloseDate:
+          type: string
+          format: date-time
+        settlementDate:
+          type: string
+          format: date
+        phase:
+          type: string
+          enum: [ANNOUNCED, BIDDING_OPEN, BIDDING_CLOSED, ALLOCATED, SETTLED]
+        clearingYield:
+          type: number
+          example: 24.50
+        amountAllocated:
+          type: number
+
+    CreateAuctionDto:
+      type: object
+      required: [instrumentId, targetAmount, biddingOpenDate, biddingCloseDate, settlementDate]
+      properties:
+        instrumentId:
+          type: string
+        targetAmount:
+          type: number
+        minBidAmount:
+          type: number
+        biddingOpenDate:
+          type: string
+          format: date-time
+        biddingCloseDate:
+          type: string
+          format: date-time
+        settlementDate:
+          type: string
+          format: date
+
+    # Bid Schemas
+    Bid:
+      type: object
+      properties:
+        id:
+          type: string
+        bidCode:
+          type: string
+        bidType:
+          type: string
+          enum: [COMPETITIVE, NON_COMPETITIVE]
+        amount:
+          type: number
+        yield:
+          type: number
+        status:
+          type: string
+          enum: [PENDING, VALIDATED, ACCEPTED, ALLOCATED, REJECTED]
+        allocatedAmount:
+          type: number
+        allocatedYield:
+          type: number
+        submittedAt:
+          type: string
+          format: date-time
+
+    SubmitBidDto:
+      type: object
+      required: [bidType, amount]
+      properties:
+        bidType:
+          type: string
+          enum: [COMPETITIVE, NON_COMPETITIVE]
+        amount:
+          type: number
+          minimum: 1000
+        yield:
+          type: number
+          description: Required for competitive bids
+        clientRef:
+          type: string
+
+    AllocationResult:
+      type: object
+      properties:
+        auctionId:
+          type: string
+        totalBidsReceived:
+          type: integer
+        totalAmountBid:
+          type: number
+        amountAllocated:
+          type: number
+        clearingYield:
+          type: number
+        coverRatio:
+          type: number
+        allocations:
+          type: array
+          items:
+            type: object
+            properties:
+              participantId:
+                type: string
+              allocatedAmount:
+                type: number
+              allocatedYield:
+                type: number
+
+    AuctionResults:
+      type: object
+      properties:
+        auctionCode:
+          type: string
+        clearingYield:
+          type: number
+        weightedAvgYield:
+          type: number
+        amountAllocated:
+          type: number
+        coverRatio:
+          type: number
+        competitiveAllocated:
+          type: number
+        nonCompetitiveAllocated:
+          type: number
+
+    # Settlement Schemas
+    Settlement:
+      type: object
+      properties:
+        id:
+          type: string
+        settlementCode:
+          type: string
+        instrumentId:
+          type: string
+        participantId:
+          type: string
+        securityAmount:
+          type: number
+        cashAmount:
+          type: number
+        settlementDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [PENDING, SUBMITTED_TO_CSD, CSD_ACCEPTED, SETTLED, FAILED]
+        csdBatchId:
+          type: string
+
+    CreateSettlementDto:
+      type: object
+      required: [instrumentId, participantId, securityAmount, cashAmount, settlementDate]
+      properties:
+        instrumentId:
+          type: string
+        participantId:
+          type: string
+        securityAmount:
+          type: number
+        cashAmount:
+          type: number
+        settlementDate:
+          type: string
+          format: date
+
+    SettlementStatus:
+      type: object
+      properties:
+        settlementId:
+          type: string
+        status:
+          type: string
+        csdStatus:
+          type: string
+        bankStatus:
+          type: string
+        lastUpdated:
+          type: string
+          format: date-time
+
+    # Error Schemas
+    Error:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+        message:
+          type: string
+        error:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+  responses:
+    BadRequest:
+      description: Bad request - Invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Unauthorized - Invalid or missing token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Forbidden - Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -1,0 +1,53 @@
+==================================================
+ADD THESE LINES TO YOUR .env FILE
+==================================================
+
+Location: d:\Cursor Workshop\constrade-120225\api\.env
+
+Copy and paste these lines at the end of your .env file:
+
+# ============================================
+# LOGGING CONFIGURATION
+# ============================================
+
+# Environment mode
+NODE_ENV=development
+
+# Log level: debug, info, warn, error
+LOG_LEVEL=debug
+
+# Enable file-based logging (writes to api/logs/ folder)
+# Set to 'true' to enable file logging, 'false' for console only
+ENABLE_FILE_LOGGING=false
+
+==================================================
+INSTRUCTIONS
+==================================================
+
+1. Open your .env file: d:\Cursor Workshop\constrade-120225\api\.env
+
+2. Scroll to the bottom of the file
+
+3. Copy the lines above (starting from # ==== LOGGING CONFIGURATION ====)
+
+4. Paste them at the end of your .env file
+
+5. Save the file
+
+6. Restart your API server for changes to take effect
+
+==================================================
+CONFIGURATION OPTIONS
+==================================================
+
+For Development (current):
+  NODE_ENV=development
+  LOG_LEVEL=debug
+  ENABLE_FILE_LOGGING=false
+
+For Production:
+  NODE_ENV=production
+  LOG_LEVEL=info
+  ENABLE_FILE_LOGGING=true
+
+==================================================

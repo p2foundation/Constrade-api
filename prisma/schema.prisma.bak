@@ -1,0 +1,291 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  USER
+  INSTITUTION
+  PRIMARY_DEALER
+  COMPLIANCE_OFFICER
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum SecurityType {
+  TREASURY_BILL
+  TREASURY_BOND
+  FIXED_RATE_BOND
+  FLOATING_RATE_NOTE
+  SUKUK
+  SAVINGS_BOND
+}
+
+enum AuctionStatus {
+  UPCOMING
+  OPEN
+  CLOSED
+  SETTLED
+  CANCELLED
+}
+
+enum BidType {
+  COMPETITIVE
+  NON_COMPETITIVE
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  BID
+  REFUND
+  INTEREST_PAYMENT
+  MATURITY_PAYMENT
+  FEE
+}
+
+// Models
+model User {
+  id                String      @id @default(uuid())
+  email             String      @unique
+  password          String
+  firstName         String
+  lastName          String
+  phone             String?
+  dateOfBirth       DateTime?
+  ghanaCardNumber   String?     @unique
+  tinNumber         String?     @unique
+  bvnNumber         String?     @unique
+  address           String?
+  city              String?
+  country           String      @default("Ghana")
+  postalCode        String?
+  role              UserRole    @default(USER)
+  status            UserStatus  @default(PENDING)
+  isEmailVerified   Boolean     @default(false)
+  isPhoneVerified   Boolean     @default(false)
+  isKycVerified     Boolean     @default(false)
+  lastLoginAt       DateTime?
+  failedLoginAttempts Int       @default(0)
+  twoFactorEnabled  Boolean     @default(false)
+  twoFactorSecret   String?
+  refreshToken      String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  deletedAt         DateTime?
+  
+  // Relations
+  kycDocuments      KycDocument[]
+  bankAccounts      BankAccount[]
+  bids              Bid[]
+  holdings          Holding[]
+  transactions      Transaction[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+}
+
+model KycDocument {
+  id          String    @id @default(uuid())
+  userId      String
+  documentType String
+  documentUrl String
+  status      String    @default("PENDING")
+  reviewedBy  String?
+  reviewedAt  DateTime?
+  rejectionReason String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  // Relations
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BankAccount {
+  id              String    @id @default(uuid())
+  userId          String
+  bankName        String
+  accountName     String
+  accountNumber   String
+  branchCode      String?
+  isDefault       Boolean   @default(false)
+  isVerified      Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relations
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions    Transaction[]
+}
+
+model Security {
+  id              String        @id @default(uuid())
+  name            String
+  code            String        @unique
+  type            SecurityType
+  issueDate       DateTime
+  maturityDate    DateTime
+  couponRate      Float?        // For bonds
+  faceValue       Float
+  minDenomination Float
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  // Relations
+  auctions        Auction[]
+  holdings        Holding[]
+  transactions    Transaction[]
+}
+
+model Auction {
+  id              String        @id @default(uuid())
+  securityId      String
+  auctionDate     DateTime
+  settlementDate  DateTime
+  status          AuctionStatus @default(UPCOMING)
+  totalBids       Int           @default(0)
+  totalAmount     Float         @default(0)
+  minBidAmount    Float
+  maxBidAmount    Float?
+  cutoffYield     Float?
+  cutoffPrice     Float?
+  weightedAvgYield Float?
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  // Relations
+  security        Security      @relation(fields: [securityId], references: [id])
+  bids            Bid[]
+  transactions    Transaction[]
+}
+
+model Bid {
+  id              String        @id @default(uuid())
+  userId          String
+  auctionId       String
+  type            BidType
+  amount          Float
+  yield           Float?        // For competitive bids
+  status          String        @default("PENDING") // PENDING, ALLOCATED, REJECTED
+  allocatedAmount Float?        // Actual amount allocated
+  allocatedYield  Float?        // Actual yield allocated
+  isWinning       Boolean       @default(false)
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  // Relations
+  user            User          @relation(fields: [userId], references: [id])
+  auction         Auction       @relation(fields: [auctionId], references: [id])
+  transactions    Transaction[]
+}
+
+model Holding {
+  id              String        @id @default(uuid())
+  userId          String
+  securityId      String
+  amount          Float
+  purchaseDate    DateTime      @default(now())
+  maturityDate    DateTime
+  couponRate      Float?        // For bonds
+  nextCouponDate  DateTime?     // For bonds
+  isMatured       Boolean       @default(false)
+  isRedeemed      Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  // Relations
+  user            User          @relation(fields: [userId], references: [id])
+  security        Security      @relation(fields: [securityId], references: [id])
+  transactions    Transaction[]
+}
+
+model Transaction {
+  id              String          @id @default(uuid())
+  userId          String
+  type            TransactionType
+  amount          Float
+  reference       String          @unique
+  status          String          @default("PENDING") // PENDING, COMPLETED, FAILED
+  description     String?
+  metadata        Json?           // Additional transaction data
+  bankAccountId   String?
+  holdingId       String?
+  auctionId       String?
+  bidId           String?
+  processedAt     DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  
+  // Relations
+  user            User            @relation(fields: [userId], references: [id])
+  bankAccount     BankAccount?    @relation(fields: [bankAccountId], references: [id])
+  holding         Holding?        @relation(fields: [holdingId], references: [id])
+  auction         Auction?        @relation(fields: [auctionId], references: [id])
+  bid             Bid?            @relation(fields: [bidId], references: [id])
+}
+
+model Notification {
+  id              String        @id @default(uuid())
+  userId          String
+  title           String
+  message         String
+  isRead          Boolean       @default(false)
+  type            String        // INFO, SUCCESS, WARNING, ERROR
+  actionUrl       String?
+  createdAt       DateTime      @default(now())
+  
+  // Relations
+  user            User          @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id              String        @id @default(uuid())
+  userId          String
+  action          String
+  entityType      String
+  entityId        String
+  oldValue        Json?
+  newValue        Json?
+  ipAddress       String?
+  userAgent       String?
+  createdAt       DateTime      @default(now())
+  
+  // Relations
+  user            User?         @relation(fields: [userId], references: [id])
+}
+
+// Indexes
+index User_email_idx on User(email)
+index User_ghanaCardNumber_idx on User(ghanaCardNumber)
+index User_tinNumber_idx on User(tinNumber)
+index KycDocument_userId_idx on KycDocument(userId)
+index Security_code_idx on Security(code)
+index Auction_securityId_idx on Auction(securityId)
+index Bid_userId_idx on Bid(userId)
+index Bid_auctionId_idx on Bid(auctionId)
+index Holding_userId_idx on Holding(userId)
+index Holding_securityId_idx on Holding(securityId)
+index Transaction_userId_idx on Transaction(userId)
+index Transaction_reference_idx on Transaction(reference)
+index Notification_userId_idx on Notification(userId)
+index AuditLog_userId_idx on AuditLog(userId)

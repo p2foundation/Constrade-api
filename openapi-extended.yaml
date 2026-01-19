@@ -1,0 +1,778 @@
+# TreasuryDirect Ghana API - Extended Endpoints
+# Part 2: Securities, Portfolio, KYC, Payments, Reports, Back Office
+
+# This extends the main openapi-spec.yaml file
+
+paths:
+  # ============================================================================
+  # SECURITIES MANAGEMENT
+  # ============================================================================
+  /api/v1/securities:
+    get:
+      tags: [Securities]
+      summary: List securities
+      description: Get list of available Treasury Bills and Bonds
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [TREASURY_BILL, TREASURY_BOND]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [ACTIVE, MATURED]
+      responses:
+        '200':
+          description: List of securities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Security'
+
+    post:
+      tags: [Securities]
+      summary: Create security
+      description: Create new security (BoG only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSecurityDto'
+      responses:
+        '201':
+          description: Security created
+
+  /api/v1/securities/{securityId}:
+    get:
+      tags: [Securities]
+      summary: Get security details
+      parameters:
+        - name: securityId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Security details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Security'
+
+  # ============================================================================
+  # PORTFOLIO MANAGEMENT
+  # ============================================================================
+  /api/v1/portfolio:
+    get:
+      tags: [Portfolio]
+      summary: Get user portfolio
+      description: Get complete portfolio with holdings and performance
+      responses:
+        '200':
+          description: Portfolio details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Portfolio'
+
+  /api/v1/portfolio/holdings:
+    get:
+      tags: [Portfolio]
+      summary: Get holdings
+      description: Get detailed list of securities holdings
+      responses:
+        '200':
+          description: Holdings list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Holding'
+
+  /api/v1/portfolio/performance:
+    get:
+      tags: [Portfolio]
+      summary: Get performance metrics
+      description: Get portfolio performance and analytics
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [1M, 3M, 6M, 1Y, ALL]
+      responses:
+        '200':
+          description: Performance metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerformanceMetrics'
+
+  /api/v1/portfolio/transactions:
+    get:
+      tags: [Portfolio]
+      summary: Get transaction history
+      description: Get list of all transactions
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Transaction list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transaction'
+
+  # ============================================================================
+  # KYC MANAGEMENT
+  # ============================================================================
+  /api/v1/kyc/documents:
+    post:
+      tags: [KYC]
+      summary: Upload KYC document
+      description: Upload identity verification document
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                documentType:
+                  type: string
+                  enum: [GHANA_CARD, PASSPORT, DRIVERS_LICENSE, TIN_CERTIFICATE]
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Document uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KYCDocument'
+
+    get:
+      tags: [KYC]
+      summary: Get KYC documents
+      description: Get list of uploaded KYC documents
+      responses:
+        '200':
+          description: Document list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KYCDocument'
+
+  /api/v1/kyc/documents/{documentId}/status:
+    put:
+      tags: [KYC]
+      summary: Update document status
+      description: Update KYC document verification status (Admin only)
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [APPROVED, REJECTED]
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Status updated
+
+  # ============================================================================
+  # PAYMENT PROCESSING
+  # ============================================================================
+  /api/v1/payments/initiate:
+    post:
+      tags: [Payments]
+      summary: Initiate payment
+      description: |
+        Initiate payment for auction allocation or subscription.
+        
+        **Payment Methods:**
+        - MOBILE_MONEY: MTN, Vodafone, AirtelTigo
+        - BANK_TRANSFER: Direct bank transfer
+        - CARD: Debit/Credit card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitiatePaymentDto'
+      responses:
+        '201':
+          description: Payment initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+
+  /api/v1/payments/{paymentId}/status:
+    get:
+      tags: [Payments]
+      summary: Get payment status
+      description: Query payment status
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Payment status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentStatus'
+
+  /api/v1/payments/methods:
+    get:
+      tags: [Payments]
+      summary: Get payment methods
+      description: Get available payment methods for user
+      responses:
+        '200':
+          description: Payment methods
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentMethod'
+
+  # ============================================================================
+  # REPORTS (Regulatory & Management)
+  # ============================================================================
+  /api/v1/reports/generate:
+    post:
+      tags: [Reports]
+      summary: Generate report
+      description: |
+        Generate regulatory or management report.
+        
+        **Report Types:**
+        - BOG_DAILY_POSITION: Daily position report for BoG
+        - BOG_AUCTION_SUMMARY: Auction summary for BoG
+        - GSE_TRADE_REPORT: Trade report for GSE
+        - SEC_TRANSACTION_REPORT: Transaction report for SEC
+        - PORTFOLIO_STATEMENT: Client portfolio statement
+        - TAX_CERTIFICATE: Tax certificate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateReportDto'
+      responses:
+        '201':
+          description: Report generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+
+  /api/v1/reports/{reportId}:
+    get:
+      tags: [Reports]
+      summary: Get report
+      description: Download or view generated report
+      parameters:
+        - name: reportId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Report content
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.ms-excel:
+              schema:
+                type: string
+                format: binary
+
+  # ============================================================================
+  # BACK OFFICE - AI ANALYTICS
+  # ============================================================================
+  /api/v1/backoffice/analytics/market-intelligence:
+    get:
+      tags: [Back Office]
+      summary: Get market intelligence
+      description: AI-powered market analysis and insights
+      responses:
+        '200':
+          description: Market intelligence
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketIntelligence'
+
+  /api/v1/backoffice/analytics/client-insights:
+    get:
+      tags: [Back Office]
+      summary: Get client insights
+      description: AI-powered client behavior analysis
+      parameters:
+        - name: clientId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Client insights
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientInsights'
+
+  /api/v1/backoffice/portfolios/{clientId}/optimize:
+    post:
+      tags: [Back Office]
+      summary: Optimize portfolio
+      description: AI-powered portfolio optimization recommendations
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Optimization recommendations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioOptimization'
+
+  /api/v1/backoffice/sales/opportunities:
+    get:
+      tags: [Back Office]
+      summary: Get sales opportunities
+      description: AI-identified sales opportunities
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [OPEN, IN_PROGRESS, WON, LOST]
+        - name: priority
+          in: query
+          schema:
+            type: string
+            enum: [CRITICAL, HIGH, MEDIUM, LOW]
+      responses:
+        '200':
+          description: Sales opportunities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SalesOpportunity'
+
+  /api/v1/backoffice/risk/positions:
+    get:
+      tags: [Back Office]
+      summary: Get risk positions
+      description: Real-time risk monitoring dashboard
+      responses:
+        '200':
+          description: Risk positions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RiskPosition'
+
+  /api/v1/backoffice/trading/execution-quality:
+    get:
+      tags: [Back Office]
+      summary: Get execution quality metrics
+      description: Trading execution analytics
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Execution quality metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionQuality'
+
+components:
+  schemas:
+    # Security Schemas
+    Security:
+      type: object
+      properties:
+        id:
+          type: string
+        isin:
+          type: string
+          example: GH0000000001
+        securityType:
+          type: string
+          enum: [TREASURY_BILL, TREASURY_BOND]
+        issueDate:
+          type: string
+          format: date
+        maturityDate:
+          type: string
+          format: date
+        tenor:
+          type: integer
+          example: 91
+        couponRate:
+          type: number
+          example: 24.5
+        issueSize:
+          type: number
+        currentYield:
+          type: number
+
+    CreateSecurityDto:
+      type: object
+      required: [securityType, issueDate, maturityDate, couponRate]
+      properties:
+        securityType:
+          type: string
+        issueDate:
+          type: string
+          format: date
+        maturityDate:
+          type: string
+          format: date
+        couponRate:
+          type: number
+        issueSize:
+          type: number
+
+    # Portfolio Schemas
+    Portfolio:
+      type: object
+      properties:
+        totalValue:
+          type: number
+        totalCost:
+          type: number
+        unrealizedPnL:
+          type: number
+        realizedPnL:
+          type: number
+        returnYTD:
+          type: number
+        holdings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Holding'
+
+    Holding:
+      type: object
+      properties:
+        securityId:
+          type: string
+        isin:
+          type: string
+        quantity:
+          type: number
+        averageCost:
+          type: number
+        currentValue:
+          type: number
+        unrealizedPnL:
+          type: number
+        maturityDate:
+          type: string
+          format: date
+
+    PerformanceMetrics:
+      type: object
+      properties:
+        returnPct:
+          type: number
+        sharpeRatio:
+          type: number
+        duration:
+          type: number
+        yield:
+          type: number
+        var95:
+          type: number
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [BUY, SELL, COUPON, MATURITY]
+        securityId:
+          type: string
+        amount:
+          type: number
+        price:
+          type: number
+        date:
+          type: string
+          format: date-time
+
+    # KYC Schemas
+    KYCDocument:
+      type: object
+      properties:
+        id:
+          type: string
+        documentType:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, APPROVED, REJECTED]
+        uploadedAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type: string
+          format: date-time
+
+    # Payment Schemas
+    InitiatePaymentDto:
+      type: object
+      required: [amount, paymentMethod]
+      properties:
+        amount:
+          type: number
+        paymentMethod:
+          type: string
+          enum: [MOBILE_MONEY, BANK_TRANSFER, CARD]
+        bankAccountId:
+          type: string
+        metadata:
+          type: object
+
+    PaymentResponse:
+      type: object
+      properties:
+        paymentId:
+          type: string
+        reference:
+          type: string
+        status:
+          type: string
+        paymentUrl:
+          type: string
+
+    PaymentStatus:
+      type: object
+      properties:
+        paymentId:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, COMPLETED, FAILED]
+        amount:
+          type: number
+
+    PaymentMethod:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        name:
+          type: string
+        isDefault:
+          type: boolean
+
+    # Report Schemas
+    GenerateReportDto:
+      type: object
+      required: [reportType, dateFrom, dateTo]
+      properties:
+        reportType:
+          type: string
+          enum: [BOG_DAILY_POSITION, PORTFOLIO_STATEMENT, TAX_CERTIFICATE]
+        dateFrom:
+          type: string
+          format: date
+        dateTo:
+          type: string
+          format: date
+        format:
+          type: string
+          enum: [PDF, EXCEL, CSV]
+
+    Report:
+      type: object
+      properties:
+        id:
+          type: string
+        reportCode:
+          type: string
+        reportType:
+          type: string
+        status:
+          type: string
+        fileUrl:
+          type: string
+        generatedAt:
+          type: string
+          format: date-time
+
+    # Back Office Schemas
+    MarketIntelligence:
+      type: object
+      properties:
+        sentiment:
+          type: string
+          enum: [BULLISH, BEARISH, NEUTRAL]
+        yieldForecast:
+          type: object
+          properties:
+            nextWeek:
+              type: number
+            nextMonth:
+              type: number
+            confidence:
+              type: number
+        liquidityScore:
+          type: number
+        insights:
+          type: array
+          items:
+            type: string
+
+    ClientInsights:
+      type: object
+      properties:
+        clientId:
+          type: string
+        churnRisk:
+          type: number
+        lifetimeValue:
+          type: number
+        upsellPotential:
+          type: number
+        nextBestAction:
+          type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+
+    PortfolioOptimization:
+      type: object
+      properties:
+        currentAllocation:
+          type: object
+        recommendedAllocation:
+          type: object
+        expectedReturn:
+          type: number
+        expectedRisk:
+          type: number
+        actions:
+          type: array
+          items:
+            type: object
+            properties:
+              action:
+                type: string
+              securityId:
+                type: string
+              amount:
+                type: number
+
+    SalesOpportunity:
+      type: object
+      properties:
+        id:
+          type: string
+        clientId:
+          type: string
+        opportunityType:
+          type: string
+          enum: [UPSELL, CROSS_SELL, RETENTION]
+        estimatedValue:
+          type: number
+        probability:
+          type: number
+        priority:
+          type: string
+        nextBestAction:
+          type: string
+
+    RiskPosition:
+      type: object
+      properties:
+        participantId:
+          type: string
+        totalExposure:
+          type: number
+        utilizationPct:
+          type: number
+        var95:
+          type: number
+        alertLevel:
+          type: string
+          enum: [GREEN, YELLOW, ORANGE, RED]
+
+    ExecutionQuality:
+      type: object
+      properties:
+        avgSlippage:
+          type: number
+        fillRate:
+          type: number
+        avgExecutionTime:
+          type: number
+        executionScore:
+          type: number

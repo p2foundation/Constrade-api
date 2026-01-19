@@ -1,0 +1,248 @@
+import { OnModuleInit } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { Request } from 'express';
+export declare class UserActivityService implements OnModuleInit {
+    private prisma;
+    private readonly logger;
+    private readonly SESSION_TIMEOUT;
+    private readonly RISK_THRESHOLDS;
+    constructor(prisma: PrismaService);
+    onModuleInit(): Promise<void>;
+    trackLogin(userId: string, request: Request, loginMethod?: string, mfaVerified?: boolean): Promise<{
+        id: string;
+        ipAddress: string;
+        userAgent: string | null;
+        createdAt: Date;
+        userId: string;
+        expiresAt: Date;
+        status: string;
+        updatedAt: Date;
+        sessionToken: string;
+        deviceFingerprint: string | null;
+        location: import("@prisma/client/runtime/library").JsonValue | null;
+        loginMethod: string;
+        lastActivityAt: Date;
+        terminatedAt: Date | null;
+        terminationReason: string | null;
+        riskScore: number;
+        mfaVerified: boolean;
+    }>;
+    trackLogout(sessionToken: string, reason?: string): Promise<{
+        id: string;
+        ipAddress: string;
+        userAgent: string | null;
+        createdAt: Date;
+        userId: string;
+        expiresAt: Date;
+        status: string;
+        updatedAt: Date;
+        sessionToken: string;
+        deviceFingerprint: string | null;
+        location: import("@prisma/client/runtime/library").JsonValue | null;
+        loginMethod: string;
+        lastActivityAt: Date;
+        terminatedAt: Date | null;
+        terminationReason: string | null;
+        riskScore: number;
+        mfaVerified: boolean;
+    }>;
+    updateSessionActivity(sessionToken: string): Promise<{
+        id: string;
+        ipAddress: string;
+        userAgent: string | null;
+        createdAt: Date;
+        userId: string;
+        expiresAt: Date;
+        status: string;
+        updatedAt: Date;
+        sessionToken: string;
+        deviceFingerprint: string | null;
+        location: import("@prisma/client/runtime/library").JsonValue | null;
+        loginMethod: string;
+        lastActivityAt: Date;
+        terminatedAt: Date | null;
+        terminationReason: string | null;
+        riskScore: number;
+        mfaVerified: boolean;
+    }>;
+    trackFailedLogin(email: string, request: Request, reason?: string): Promise<void>;
+    createSecurityEvent(data: {
+        eventType: string;
+        severity?: string;
+        ipAddress: string;
+        userAgent?: string;
+        description: string;
+        metadata?: any;
+        userId?: string;
+    }): Promise<{
+        id: string;
+        ipAddress: string;
+        userAgent: string | null;
+        createdAt: Date;
+        userId: string | null;
+        description: string;
+        metadata: import("@prisma/client/runtime/library").JsonValue | null;
+        eventType: string;
+        severity: string;
+        resolved: boolean;
+        resolvedAt: Date | null;
+        resolvedBy: string | null;
+    }>;
+    getUserSessions(userId: string, limit?: number): Promise<({
+        user: {
+            id: string;
+            email: string;
+            firstName: string | null;
+            lastName: string | null;
+        };
+    } & {
+        id: string;
+        ipAddress: string;
+        userAgent: string | null;
+        createdAt: Date;
+        userId: string;
+        expiresAt: Date;
+        status: string;
+        updatedAt: Date;
+        sessionToken: string;
+        deviceFingerprint: string | null;
+        location: import("@prisma/client/runtime/library").JsonValue | null;
+        loginMethod: string;
+        lastActivityAt: Date;
+        terminatedAt: Date | null;
+        terminationReason: string | null;
+        riskScore: number;
+        mfaVerified: boolean;
+    })[]>;
+    getActiveSessions(limit?: number): Promise<({
+        user: {
+            id: string;
+            email: string;
+            firstName: string | null;
+            lastName: string | null;
+            role: import(".prisma/client").$Enums.UserRole;
+        };
+    } & {
+        id: string;
+        ipAddress: string;
+        userAgent: string | null;
+        createdAt: Date;
+        userId: string;
+        expiresAt: Date;
+        status: string;
+        updatedAt: Date;
+        sessionToken: string;
+        deviceFingerprint: string | null;
+        location: import("@prisma/client/runtime/library").JsonValue | null;
+        loginMethod: string;
+        lastActivityAt: Date;
+        terminatedAt: Date | null;
+        terminationReason: string | null;
+        riskScore: number;
+        mfaVerified: boolean;
+    })[]>;
+    getSecurityEvents(filters?: {
+        severity?: string;
+        eventType?: string;
+        resolved?: boolean;
+        startDate?: Date;
+        endDate?: Date;
+        limit?: number;
+    }): Promise<({
+        user: {
+            id: string;
+            email: string;
+            firstName: string | null;
+            lastName: string | null;
+        } | null;
+    } & {
+        id: string;
+        ipAddress: string;
+        userAgent: string | null;
+        createdAt: Date;
+        userId: string | null;
+        description: string;
+        metadata: import("@prisma/client/runtime/library").JsonValue | null;
+        eventType: string;
+        severity: string;
+        resolved: boolean;
+        resolvedAt: Date | null;
+        resolvedBy: string | null;
+    })[]>;
+    getActivityMetrics(days?: number): Promise<{
+        metrics: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            date: Date;
+            newUsers: number;
+            totalLogins: number;
+            uniqueUsers: number;
+            failedLogins: number;
+            suspiciousActivities: number;
+            activeSessions: number;
+            avgSessionDuration: number;
+            topCountries: import("@prisma/client/runtime/library").JsonValue | null;
+            topDevices: import("@prisma/client/runtime/library").JsonValue | null;
+            riskEvents: number;
+        }[];
+        currentActiveSessions: number;
+        unresolvedSecurityEvents: number;
+    }>;
+    getRealTimeMonitoring(): Promise<{
+        recentLogins: number;
+        activeSessions: number;
+        recentSecurityEvents: number;
+        topCountries: {
+            country: string;
+            count: number;
+        }[];
+        suspiciousLogins: number;
+        unresolvedSecurityEvents: number;
+        timestamp: Date;
+    }>;
+    terminateSession(sessionId: string, reason: string, adminId: string): Promise<{
+        id: string;
+        ipAddress: string;
+        userAgent: string | null;
+        createdAt: Date;
+        userId: string;
+        expiresAt: Date;
+        status: string;
+        updatedAt: Date;
+        sessionToken: string;
+        deviceFingerprint: string | null;
+        location: import("@prisma/client/runtime/library").JsonValue | null;
+        loginMethod: string;
+        lastActivityAt: Date;
+        terminatedAt: Date | null;
+        terminationReason: string | null;
+        riskScore: number;
+        mfaVerified: boolean;
+    }>;
+    resolveSecurityEvent(eventId: string, resolverId: string): Promise<{
+        id: string;
+        ipAddress: string;
+        userAgent: string | null;
+        createdAt: Date;
+        userId: string | null;
+        description: string;
+        metadata: import("@prisma/client/runtime/library").JsonValue | null;
+        eventType: string;
+        severity: string;
+        resolved: boolean;
+        resolvedAt: Date | null;
+        resolvedBy: string | null;
+    }>;
+    private getClientIp;
+    private hashIpAddress;
+    private generateSessionToken;
+    private generateDeviceFingerprint;
+    private getLocationData;
+    private calculateRiskScore;
+    private detectSuspiciousLogin;
+    private detectBruteForceAttack;
+    private updateDailyMetrics;
+    private getTopCountries;
+    private cleanupExpiredSessions;
+}
