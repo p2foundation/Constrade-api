@@ -18,6 +18,12 @@ export interface Tokens {
   refreshToken: string;
 }
 
+export interface JwtPayload {
+  sub: string;
+  email: string;
+  role: string;
+}
+
 @Injectable()
 export class AuthService {
   private readonly maxFailedLogins: number;
@@ -157,33 +163,38 @@ export class AuthService {
   }
 
   async login(user: any) {
-    // Find user with full details
-    const fullUser = await this.prisma.user.findUnique({
-      where: { id: user.id },
-    });
+    try {
+      // Find user with full details
+      const fullUser = await this.prisma.user.findUnique({
+        where: { id: user.id },
+      });
 
-    if (!fullUser) {
-      throw new UnauthorizedException('User not found');
+      if (!fullUser) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      // Check user status
+      if (fullUser.status !== 'ACTIVE') {
+        throw new UnauthorizedException('Account is not active');
+      }
+
+      // Generate tokens
+      const tokens = await this.getTokens(fullUser.id, fullUser.email, fullUser.role);
+      
+      // Update refresh token in the database
+      await this.updateRefreshToken(fullUser.id, tokens.refreshToken);
+
+      // Update last login
+      await this.prisma.user.update({
+        where: { id: fullUser.id },
+        data: { lastLoginAt: new Date() },
+      });
+
+      return tokens;
+    } catch (error) {
+      console.error('Login error:', error);
+      throw error;
     }
-
-    // Check user status
-    if (fullUser.status !== 'ACTIVE') {
-      throw new UnauthorizedException('Account is not active');
-    }
-
-    // Generate tokens
-    const tokens = await this.getTokens(fullUser.id, fullUser.email, fullUser.role);
-    
-    // Update refresh token in the database
-    await this.updateRefreshToken(fullUser.id, tokens.refreshToken);
-
-    // Update last login
-    await this.prisma.user.update({
-      where: { id: fullUser.id },
-      data: { lastLoginAt: new Date() },
-    });
-
-    return tokens;
   }
 
   async logout(userId: string) {
@@ -223,34 +234,28 @@ export class AuthService {
     });
   }
 
-  private hashData(data: string): Promise<string> {
-    return bcrypt.hash(data, 10);
+  private async hashData(data: string): Promise<string> {
+    return await bcrypt.hash(data, 10);
   }
 
   private async getTokens(userId: string, email: string, role: string): Promise<Tokens> {
+    const payload: JwtPayload = {
+      sub: userId,
+      email,
+      role,
+    };
+
+    // Create a separate JWT service instance for refresh tokens
+    const refreshJwtService = new JwtService({
+      secret: this.config.get<string>('JWT_REFRESH_SECRET'),
+      signOptions: {
+        expiresIn: (this.config.get<string>('JWT_REFRESH_EXPIRES_IN') || '7d') as any,
+      },
+    });
+
     const [accessToken, refreshToken] = await Promise.all([
-      this.jwtService.signAsync(
-        {
-          sub: userId,
-          email,
-          role,
-        },
-        {
-          secret: this.config.get<string>('JWT_SECRET'),
-          expiresIn: this.config.get<string>('JWT_EXPIRES_IN') || '15m',
-        },
-      ),
-      this.jwtService.signAsync(
-        {
-          sub: userId,
-          email,
-          role,
-        },
-        {
-          secret: this.config.get<string>('JWT_REFRESH_SECRET'),
-          expiresIn: this.config.get<string>('JWT_REFRESH_EXPIRES_IN') || '7d',
-        },
-      ),
+      this.jwtService.signAsync(payload),
+      refreshJwtService.signAsync(payload),
     ]);
 
     return {

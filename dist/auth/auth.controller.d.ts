@@ -16,6 +16,7 @@ export declare class AuthController {
     updateProfile(userId: string, updateProfileDto: UpdateProfileDto): Promise<{
         id: string;
         createdAt: Date;
+        title: string | null;
         email: string;
         firstName: string | null;
         lastName: string | null;
@@ -33,7 +34,6 @@ export declare class AuthController {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
         isKycVerified: boolean;

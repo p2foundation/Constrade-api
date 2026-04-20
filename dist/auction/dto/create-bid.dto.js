@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateBidDto = void 0;
+const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const client_1 = require("@prisma/client");
 class CreateBidDto {
@@ -20,20 +21,23 @@ class CreateBidDto {
 }
 exports.CreateBidDto = CreateBidDto;
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Auction ID to place bid on', example: '123e4567-e89b-12d3-a456-426614174000' }),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateBidDto.prototype, "auctionId", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Bid type', example: 'COMPETITIVE', enum: ['COMPETITIVE', 'NON_COMPETITIVE'] }),
     (0, class_validator_1.IsEnum)(client_1.BidType),
     __metadata("design:type", String)
 ], CreateBidDto.prototype, "type", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Bid amount in GHS', example: 50000, minimum: 100 }),
     (0, class_validator_1.IsNumber)(),
     (0, class_validator_1.Min)(100),
-    (0, class_validator_1.Max)(5000000),
     __metadata("design:type", Number)
 ], CreateBidDto.prototype, "amount", void 0);
 __decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Yield percentage (required for COMPETITIVE bids)', example: 28.50, minimum: 0, maximum: 100 }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsNumber)(),
     (0, class_validator_1.Min)(0),

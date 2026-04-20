@@ -165,6 +165,7 @@ export class OrderDto {
   @ApiProperty({
     description: 'Security information',
     type: 'object',
+    additionalProperties: true,
   })
   security: {
     id: string;
@@ -275,6 +276,7 @@ export class TradeDto {
   @ApiProperty({
     description: 'Security information',
     type: 'object',
+    additionalProperties: true,
   })
   security: {
     id: string;

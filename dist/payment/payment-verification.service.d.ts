@@ -157,6 +157,7 @@ export declare class PaymentVerificationService {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;
@@ -200,6 +201,7 @@ export declare class PaymentVerificationService {
                         issuerName: string | null;
                         repoRate: number | null;
                         sector: string | null;
+                        prospectusUrl: string | null;
                     };
                 } & {
                     id: string;
@@ -309,6 +311,7 @@ export declare class PaymentVerificationService {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;
@@ -352,6 +355,7 @@ export declare class PaymentVerificationService {
                         issuerName: string | null;
                         repoRate: number | null;
                         sector: string | null;
+                        prospectusUrl: string | null;
                     };
                 } & {
                     id: string;

@@ -18,30 +18,20 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    console.log('🔍 JWT Strategy Debug:');
-    console.log('JWT Payload:', payload);
-    
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
     });
 
-    console.log('Database user found:', !!user);
-    console.log('User status:', user?.status);
-    console.log('User role:', user?.role);
-
     if (!user) {
-      console.log('❌ User not found in database');
       throw new UnauthorizedException('User not found');
     }
 
     if (user.status !== 'ACTIVE') {
-      console.log('❌ User account not active');
       throw new UnauthorizedException('Account is not active');
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, refreshToken, ...result } = user;
-    console.log('✅ JWT Strategy returning user:', result.email, result.role);
     return result;
   }
 }

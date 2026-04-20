@@ -68,6 +68,96 @@ export class KycService {
     });
   }
 
+  async getUserKycData(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        // Personal Information
+        title: true,
+        firstName: true,
+        lastName: true,
+        maritalStatus: true,
+        dateOfBirth: true,
+        placeOfBirth: true,
+        nationality: true,
+        residentialStatus: true,
+        mothersMaidenName: true,
+        
+        // Contact Information
+        phone: true,
+        email: true,
+        address: true,
+        city: true,
+        postalCode: true,
+        
+        // Identification
+        ghanaCardNumber: true,
+        
+        // Tax Information
+        tinNumber: true,
+        
+        // Employment Information
+        occupation: true,
+        employerName: true,
+        employmentStatus: true,
+        jobTitle: true,
+        
+        // Financial Information
+        totalMonthlyIncome: true,
+        sourceOfFunds: true,
+        investmentObjective: true,
+        riskTolerance: true,
+        
+        // Bank Information
+        bankName: true,
+        bankAccountNumber: true,
+        bankBranch: true,
+        
+        // CSD Account
+        csdAccountNumber: true,
+        
+        // KYC Status
+        kycStatus: true,
+        kycSubmittedAt: true,
+        isKycVerified: true,
+        
+        // Documents
+        kycDocuments: {
+          select: {
+            id: true,
+            documentType: true,
+            documentUrl: true,
+            status: true,
+            rejectionReason: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Format the response to match frontend expectations
+    return {
+      ...user,
+      dateOfBirth: user.dateOfBirth ? user.dateOfBirth.toISOString().split('T')[0] : null,
+      kycSubmittedAt: user.kycSubmittedAt ? user.kycSubmittedAt.toISOString() : null,
+      annualIncome: user.totalMonthlyIncome, // Map to expected field name
+      accountName: '', // Not available in User model
+      accountType: '', // Not available in User model
+      region: '', // Not available in User model
+      passportNumber: '', // Not available in User model
+      employerAddress: '', // Not available in User model
+      employmentSector: '', // Not available in User model
+      csdAccountType: 'INDIVIDUAL', // Default value
+      nomineeName: '', // Not available in User model
+      nomineeRelationship: '', // Not available in User model
+      beneficiaryDeclaration: false, // Not available in User model
+    };
+  }
+
   async getDocumentById(documentId: string, userId?: string, isAdmin: boolean = false) {
     const document = await this.prisma.kycDocument.findUnique({
       where: { id: documentId },

@@ -21,6 +21,7 @@ export declare class PositionService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -60,6 +61,7 @@ export declare class PositionService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -106,6 +108,7 @@ export declare class PositionService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;

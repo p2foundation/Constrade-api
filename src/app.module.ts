@@ -18,6 +18,7 @@ import { TradingModule } from './trading/trading.module';
 import { UsersModule } from './users/users.module';
 import { HealthController } from './health/health.controller';
 import { UserActivityModule } from './user-activity/user-activity.module';
+import { SettlementModule } from './settlement/settlement.module';
 import { CorrelationIdMiddleware } from './common/middleware/correlation-id.middleware';
 
 @Module({
@@ -40,6 +41,7 @@ import { CorrelationIdMiddleware } from './common/middleware/correlation-id.midd
     TradingModule,
     UsersModule,
     UserActivityModule,
+    SettlementModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],

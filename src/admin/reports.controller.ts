@@ -1,4 +1,5 @@
 import { Controller, Get, Param, Query, Res, UseGuards, BadRequestException } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ReportsService } from './reports.service';
 import { JwtAuthGuard } from '../common/guards/at.guard';
@@ -16,12 +17,14 @@ import { UserRole } from '@prisma/client';
   UserRole.PRIMARY_DEALER,
   UserRole.COMPLIANCE_OFFICER,
 )
+@ApiTags('Admin Reports')
+@ApiBearerAuth()
 @Controller('admin/reports')
 export class AdminReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 
-  // GET /api/v1/admin/reports/:type?format=csv&startDate=2024-01-01&endDate=2024-12-31
   @Get(':type')
+  @ApiOperation({ summary: 'Generate report', description: 'Generate and download a report (users, auctions, transactions, bids, kyc) in CSV or PDF format' })
   async getReport(
     @Param('type') type: string,
     @Query() query: any,

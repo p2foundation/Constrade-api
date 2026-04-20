@@ -12,6 +12,7 @@ import {
   Headers,
   ForbiddenException,
 } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { PaymentVerificationService } from './payment-verification.service';
 import {
   VerifyPaymentDto,
@@ -26,6 +27,7 @@ import { UserRole } from '@prisma/client';
 import { GetCurrentUserId } from '../common/decorators/get-current-user-id.decorator';
 import { Public } from '../common/decorators/public.decorator';
 
+@ApiTags('Payment Verification')
 @Controller('payments/verification')
 export class PaymentVerificationController {
   constructor(
@@ -36,6 +38,9 @@ export class PaymentVerificationController {
    * Upload payment evidence (users)
    */
   @Post('evidence/upload')
+  @ApiOperation({ summary: 'Upload payment evidence', description: 'Upload receipt or bank statement as payment evidence' })
+  @ApiResponse({ status: 201, description: 'Evidence uploaded' })
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
   uploadPaymentEvidence(
@@ -49,6 +54,9 @@ export class PaymentVerificationController {
    * Manual verification by admin (maker)
    */
   @Post('verify/manual')
+  @ApiOperation({ summary: 'Verify payment manually (Admin)', description: 'Manually verify a payment as the maker in maker-checker workflow' })
+  @ApiResponse({ status: 200, description: 'Payment verified' })
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
@@ -67,6 +75,9 @@ export class PaymentVerificationController {
    * Checker approval (for maker-checker workflow)
    */
   @Post('verify/checker')
+  @ApiOperation({ summary: 'Checker approval (Admin)', description: 'Approve payment as checker in maker-checker workflow' })
+  @ApiResponse({ status: 200, description: 'Payment approved by checker' })
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
@@ -86,6 +97,8 @@ export class PaymentVerificationController {
    */
   @Public()
   @Post('verify/automatic')
+  @ApiOperation({ summary: 'Automatic verification webhook', description: 'Webhook endpoint for automatic payment verification from payment providers' })
+  @ApiResponse({ status: 200, description: 'Verification processed' })
   @HttpCode(HttpStatus.OK)
   verifyPaymentAutomatically(
     @Body('reference') reference: string,
@@ -105,6 +118,9 @@ export class PaymentVerificationController {
    * Reject payment (admin only)
    */
   @Post('reject')
+  @ApiOperation({ summary: 'Reject payment (Admin)', description: 'Reject a payment with a reason' })
+  @ApiResponse({ status: 200, description: 'Payment rejected' })
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
@@ -119,6 +135,9 @@ export class PaymentVerificationController {
    * Get pending verifications (admin)
    */
   @Get('pending')
+  @ApiOperation({ summary: 'Get pending verifications (Admin)', description: 'Get all payments pending verification' })
+  @ApiResponse({ status: 200, description: 'List of pending verifications' })
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   getPendingVerifications(@Query() query: PaymentVerificationQueryDto) {
@@ -129,6 +148,9 @@ export class PaymentVerificationController {
    * Get verification details
    */
   @Get('details/:reference')
+  @ApiOperation({ summary: 'Get verification details', description: 'Get verification details for a specific payment reference' })
+  @ApiResponse({ status: 200, description: 'Verification details' })
+  @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   getVerificationDetails(@Param('reference') reference: string) {
     return this.paymentVerificationService.getVerificationDetails(reference);

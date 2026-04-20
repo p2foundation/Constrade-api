@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateBankAccountDto = void 0;
+const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class CreateBankAccountDto {
     bankName;
@@ -19,18 +20,22 @@ class CreateBankAccountDto {
 }
 exports.CreateBankAccountDto = CreateBankAccountDto;
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Name of the bank', example: 'Ghana Commercial Bank' }),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateBankAccountDto.prototype, "bankName", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Account holder name', example: 'Kwame Asante' }),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateBankAccountDto.prototype, "accountName", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Bank account number', example: '1234567890' }),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateBankAccountDto.prototype, "accountNumber", void 0);
 __decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Bank branch/sort code', example: '040100' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)

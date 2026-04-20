@@ -23,6 +23,7 @@ export declare class SecuritiesController {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }>;
     createSample(): Promise<{
         message: string;
@@ -56,6 +57,7 @@ export declare class SecuritiesController {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     })[]>;
     getMarketStats(): Promise<{
         totalSecurities: number;
@@ -90,6 +92,7 @@ export declare class SecuritiesController {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }[]>;
     getTreasuryBonds(): Promise<{
         id: string;
@@ -109,6 +112,7 @@ export declare class SecuritiesController {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }[]>;
     search(query: string): Promise<({
         auctions: {
@@ -135,6 +139,7 @@ export declare class SecuritiesController {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     })[]>;
     getByType(type: SecurityType): Promise<{
         id: string;
@@ -154,6 +159,7 @@ export declare class SecuritiesController {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }[]>;
     findOne(id: string): Promise<{
         holdings: ({
@@ -173,9 +179,9 @@ export declare class SecuritiesController {
             maturityDate: Date;
             couponRate: number | null;
             isMatured: boolean;
-            isRedeemed: boolean;
             purchaseDate: Date;
             nextCouponDate: Date | null;
+            isRedeemed: boolean;
         })[];
         auctions: ({
             bids: {
@@ -224,6 +230,7 @@ export declare class SecuritiesController {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }>;
     getPerformance(id: string): Promise<{
         securityId: string;
@@ -255,6 +262,7 @@ export declare class SecuritiesController {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }>;
     remove(id: string): Promise<{
         id: string;
@@ -274,5 +282,6 @@ export declare class SecuritiesController {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }>;
 }

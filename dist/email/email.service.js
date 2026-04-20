@@ -1,45 +1,15 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 var EmailService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -47,7 +17,7 @@ exports.EmailService = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const prisma_service_1 = require("../prisma/prisma.service");
-const nodemailer = __importStar(require("nodemailer"));
+const nodemailer_1 = __importDefault(require("nodemailer"));
 let EmailService = EmailService_1 = class EmailService {
     config;
     prisma;
@@ -59,7 +29,7 @@ let EmailService = EmailService_1 = class EmailService {
         this.initializeTransporter();
     }
     initializeTransporter() {
-        this.transporter = nodemailer.createTransport({
+        this.transporter = nodemailer_1.default.createTransport({
             host: this.config.get('SMTP_HOST'),
             port: parseInt(this.config.get('SMTP_PORT') || '587'),
             secure: false,
@@ -1276,6 +1246,143 @@ let EmailService = EmailService_1 = class EmailService {
     `;
         const html = this.getBaseTemplate('Trade Confirmation - Contract Ready', content);
         return this.sendEmail(email, `📄 Trade Confirmation - ${side} Order Executed`, html, 'TRADE_CONFIRMATION', userId);
+    }
+    async sendContractNoteWithSettlement(email, firstName, contractNote, userId) {
+        const contractUrl = `${this.config.get('FRONTEND_URL')}/contracts/${contractNote.contractId}`;
+        const settlementUrl = `${this.config.get('FRONTEND_URL')}/trading/primary-market?tab=settlement`;
+        const content = `
+      <div style="text-align: center; margin-bottom: 32px;">
+        <div style="width: 80px; height: 80px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px auto;">
+          <span style="font-size: 40px;">📋</span>
+        </div>
+        <h2 style="color: #1f2937; margin: 0 0 8px 0; font-size: 24px; font-weight: 600;">Contract Note</h2>
+        <p style="color: #6b7280; margin: 0; font-size: 14px;">Ref: ${contractNote.contractNumber}</p>
+      </div>
+
+      <p style="color: #4b5563; margin: 0 0 16px 0; font-size: 16px;">
+        Dear ${firstName},
+      </p>
+
+      <p style="color: #4b5563; margin: 0 0 24px 0; font-size: 16px;">
+        Please find below the details of your contract note for the <strong>${contractNote.securityName}</strong> allocation. Kindly arrange settlement as per the instructions below.
+      </p>
+
+      <div style="background: #f8fafc; border-radius: 8px; padding: 24px; margin: 24px 0; border: 1px solid #e2e8f0;">
+        <h3 style="color: #1f2937; margin: 0 0 16px 0; font-size: 18px; font-weight: 600;">Contract Details</h3>
+
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+              <span style="color: #6b7280; font-size: 14px;">Contract Number:</span>
+            </td>
+            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right;">
+              <span style="color: #1f2937; font-size: 14px; font-weight: 600; font-family: monospace;">${contractNote.contractNumber}</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+              <span style="color: #6b7280; font-size: 14px;">Security:</span>
+            </td>
+            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right;">
+              <span style="color: #1f2937; font-size: 14px; font-weight: 600;">${contractNote.securityName} (${contractNote.securityCode})</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+              <span style="color: #6b7280; font-size: 14px;">Face Value:</span>
+            </td>
+            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right;">
+              <span style="color: #1f2937; font-size: 14px; font-weight: 600;">${this.formatCurrency(contractNote.amount)}</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+              <span style="color: #6b7280; font-size: 14px;">Yield:</span>
+            </td>
+            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right;">
+              <span style="color: #1f2937; font-size: 14px; font-weight: 600;">${contractNote.yield.toFixed(4)}%</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
+              <span style="color: #6b7280; font-size: 14px;">Settlement Date:</span>
+            </td>
+            <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; text-align: right;">
+              <span style="color: #dc2626; font-size: 14px; font-weight: 600;">${this.formatDate(contractNote.settlementDate)}</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0;">
+              <span style="color: #6b7280; font-size: 14px;">Maturity Date:</span>
+            </td>
+            <td style="padding: 8px 0; text-align: right;">
+              <span style="color: #1f2937; font-size: 14px; font-weight: 600;">${this.formatDate(contractNote.maturityDate)}</span>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div style="background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; padding: 24px; margin: 24px 0;">
+        <h3 style="color: #92400e; margin: 0 0 16px 0; font-size: 18px; font-weight: 600;">⚡ Settlement Instructions</h3>
+        <p style="color: #92400e; margin: 0 0 12px 0; font-size: 14px;">
+          Transfer of funds should be credited to Constant Capital's collection account below by <strong>Monday 9:00 AM</strong> or at the latest by <strong>10:00 AM on Monday</strong>.
+        </p>
+
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background: #fffbeb; border-radius: 6px; padding: 12px;">
+          <tr>
+            <td style="padding: 6px 12px; font-size: 14px; color: #92400e;"><strong>Bank:</strong></td>
+            <td style="padding: 6px 12px; font-size: 14px; color: #92400e;">Zenith Bank Ghana</td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 12px; font-size: 14px; color: #92400e;"><strong>SWIFT Code:</strong></td>
+            <td style="padding: 6px 12px; font-size: 14px; color: #92400e;">ZEBLGHAC</td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 12px; font-size: 14px; color: #92400e;"><strong>Account Name:</strong></td>
+            <td style="padding: 6px 12px; font-size: 14px; color: #92400e;">Constant Capital - Collection Account Tbills</td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 12px; font-size: 14px; color: #92400e;"><strong>Account Number:</strong></td>
+            <td style="padding: 6px 12px; font-size: 14px; color: #92400e; font-family: monospace; font-weight: 600;">6010109500</td>
+          </tr>
+          <tr>
+            <td style="padding: 6px 12px; font-size: 14px; color: #92400e;"><strong>Branch:</strong></td>
+            <td style="padding: 6px 12px; font-size: 14px; color: #92400e;">Head Office</td>
+          </tr>
+        </table>
+      </div>
+
+      <div style="background: #fef2f2; border-left: 4px solid #ef4444; padding: 16px; margin: 24px 0; border-radius: 0 6px 6px 0;">
+        <p style="color: #991b1b; margin: 0; font-size: 14px; font-weight: 500;">
+          📧 <strong>Proof of settlement</strong> should be sent to: <a href="mailto:trading@constantcap.com.gh" style="color: #991b1b; font-weight: 700;">trading@constantcap.com.gh</a>
+        </p>
+        <p style="color: #991b1b; margin: 8px 0 0 0; font-size: 14px;">
+          📞 <strong>Contact:</strong> 0302500386 / 0244836183 / 0500793944
+        </p>
+      </div>
+
+      <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+          <td align="center" style="padding: 10px 0;">
+            <a href="${contractUrl}" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: white; padding: 16px 32px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: 600; font-size: 16px; box-shadow: 0 4px 6px rgba(249, 115, 22, 0.3);">
+              Download Contract Note (PDF)
+            </a>
+          </td>
+        </tr>
+      </table>
+
+      <p style="color: #6b7280; font-size: 12px; margin: 24px 0 0 0; text-align: center;">
+        Constant Capital (Ghana) Limited | #6 Tanbu Link, East Legon, PMB 171, KIA, Accra, Ghana<br>
+        Tel: +233 302 500386 / 0244836183 / 0500793944 | Email: trading@constantcap.com.gh
+      </p>
+
+      <p style="color: #1f2937; margin: 24px 0 0 0; font-size: 16px;">
+        Best regards,<br>
+        <strong>The Constant Treasury Team</strong>
+      </p>
+    `;
+        const html = this.getBaseTemplate('Contract Note - Settlement Required', content);
+        return this.sendEmail(email, `📋 Contract Note: ${contractNote.securityName} - ${contractNote.contractNumber}`, html, 'CONTRACT_NOTE_SETTLEMENT', userId);
     }
 };
 exports.EmailService = EmailService;

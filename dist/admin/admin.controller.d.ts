@@ -137,6 +137,7 @@ export declare class AdminController {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -148,9 +149,9 @@ export declare class AdminController {
             maturityDate: Date;
             couponRate: number | null;
             isMatured: boolean;
-            isRedeemed: boolean;
             purchaseDate: Date;
             nextCouponDate: Date | null;
+            isRedeemed: boolean;
         })[];
         kycDocuments: {
             id: string;
@@ -193,8 +194,9 @@ export declare class AdminController {
     } & {
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -211,7 +213,6 @@ export declare class AdminController {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -292,8 +293,9 @@ export declare class AdminController {
     updateUserStatus(userId: string, updateUserStatusDto: any): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -310,7 +312,6 @@ export declare class AdminController {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -391,8 +392,9 @@ export declare class AdminController {
     updateUserRole(userId: string, role: string, updatedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -409,7 +411,6 @@ export declare class AdminController {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -490,8 +491,9 @@ export declare class AdminController {
     updateUser(userId: string, updateData: any, updatedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -508,7 +510,6 @@ export declare class AdminController {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -589,8 +590,9 @@ export declare class AdminController {
     activateUser(userId: string, activatedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -607,7 +609,6 @@ export declare class AdminController {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -688,8 +689,9 @@ export declare class AdminController {
     suspendUser(userId: string, reason: string, suspendedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -706,7 +708,6 @@ export declare class AdminController {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -787,8 +788,9 @@ export declare class AdminController {
     deactivateUser(userId: string, reason: string, deactivatedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -805,7 +807,6 @@ export declare class AdminController {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -886,8 +887,9 @@ export declare class AdminController {
     deleteUser(userId: string, deletedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -904,7 +906,6 @@ export declare class AdminController {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -1222,6 +1223,7 @@ export declare class AdminController {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;
@@ -1313,6 +1315,7 @@ export declare class AdminController {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -1415,8 +1418,9 @@ export declare class AdminController {
             } & {
                 id: string;
                 createdAt: Date;
-                email: string;
+                title: string | null;
                 password: string;
+                email: string;
                 firstName: string | null;
                 lastName: string | null;
                 organizationName: string | null;
@@ -1433,7 +1437,6 @@ export declare class AdminController {
                 city: string | null;
                 country: string;
                 postalCode: string | null;
-                title: string | null;
                 refreshToken: string | null;
                 isEmailVerified: boolean;
                 isPhoneVerified: boolean;
@@ -1543,6 +1546,7 @@ export declare class AdminController {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 } | null;
             } & {
                 id: string;
@@ -1620,6 +1624,7 @@ export declare class AdminController {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
                 bids: {
                     id: string;
@@ -1705,6 +1710,7 @@ export declare class AdminController {
                         issuerName: string | null;
                         repoRate: number | null;
                         sector: string | null;
+                        prospectusUrl: string | null;
                     };
                 } & {
                     id: string;
@@ -1814,6 +1820,7 @@ export declare class AdminController {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;
@@ -1959,6 +1966,7 @@ export declare class AdminController {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;

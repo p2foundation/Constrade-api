@@ -62,6 +62,7 @@ export declare class AdminAnalyticsController {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
             status: import(".prisma/client").$Enums.AuctionStatus;
             auctionDate: Date;

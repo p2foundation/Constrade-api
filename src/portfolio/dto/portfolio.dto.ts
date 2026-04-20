@@ -17,6 +17,7 @@ export class HoldingDto {
   @ApiProperty({
     description: 'Security information',
     type: 'object',
+    additionalProperties: false,
     example: {
       id: '123e4567-e89b-12d3-a456-426614174002',
       name: '91-Day Treasury Bill',
@@ -152,6 +153,7 @@ export class TransactionDto {
   @ApiPropertyOptional({
     description: 'Associated security information',
     type: 'object',
+    additionalProperties: false,
   })
   security?: {
     id: string;
@@ -227,6 +229,7 @@ export class PortfolioSummaryDto {
   @ApiProperty({
     description: 'Portfolio allocation by security type',
     type: 'object',
+    additionalProperties: true,
     example: {
       TREASURY_BILL: 150000,
       TREASURY_BOND: 100000,
@@ -239,6 +242,7 @@ export class PortfolioSummaryDto {
   @ApiProperty({
     description: 'Maturity breakdown by period',
     type: 'object',
+    additionalProperties: true,
     example: {
       '0-3 months': 100000,
       '3-6 months': 75000,

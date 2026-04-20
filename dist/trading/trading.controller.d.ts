@@ -34,6 +34,7 @@ export declare class TradingController {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -89,6 +90,7 @@ export declare class TradingController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -142,6 +144,7 @@ export declare class TradingController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -189,6 +192,7 @@ export declare class TradingController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -236,6 +240,7 @@ export declare class TradingController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         buyTrades: ({
             security: {
@@ -256,6 +261,7 @@ export declare class TradingController {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -310,6 +316,7 @@ export declare class TradingController {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -391,6 +398,7 @@ export declare class TradingController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         buyer: {
             id: string;
@@ -457,6 +465,7 @@ export declare class TradingController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         buyOrder: {
             id: string;
@@ -577,6 +586,7 @@ export declare class TradingController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -616,6 +626,7 @@ export declare class TradingController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -656,6 +667,7 @@ export declare class TradingController {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;

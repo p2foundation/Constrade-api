@@ -65,6 +65,73 @@ let KycService = KycService_1 = class KycService {
             },
         });
     }
+    async getUserKycData(userId) {
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+                title: true,
+                firstName: true,
+                lastName: true,
+                maritalStatus: true,
+                dateOfBirth: true,
+                placeOfBirth: true,
+                nationality: true,
+                residentialStatus: true,
+                mothersMaidenName: true,
+                phone: true,
+                email: true,
+                address: true,
+                city: true,
+                postalCode: true,
+                ghanaCardNumber: true,
+                tinNumber: true,
+                occupation: true,
+                employerName: true,
+                employmentStatus: true,
+                jobTitle: true,
+                totalMonthlyIncome: true,
+                sourceOfFunds: true,
+                investmentObjective: true,
+                riskTolerance: true,
+                bankName: true,
+                bankAccountNumber: true,
+                bankBranch: true,
+                csdAccountNumber: true,
+                kycStatus: true,
+                kycSubmittedAt: true,
+                isKycVerified: true,
+                kycDocuments: {
+                    select: {
+                        id: true,
+                        documentType: true,
+                        documentUrl: true,
+                        status: true,
+                        rejectionReason: true,
+                        createdAt: true,
+                    },
+                },
+            },
+        });
+        if (!user) {
+            throw new common_1.NotFoundException('User not found');
+        }
+        return {
+            ...user,
+            dateOfBirth: user.dateOfBirth ? user.dateOfBirth.toISOString().split('T')[0] : null,
+            kycSubmittedAt: user.kycSubmittedAt ? user.kycSubmittedAt.toISOString() : null,
+            annualIncome: user.totalMonthlyIncome,
+            accountName: '',
+            accountType: '',
+            region: '',
+            passportNumber: '',
+            employerAddress: '',
+            employmentSector: '',
+            csdAccountType: 'INDIVIDUAL',
+            nomineeName: '',
+            nomineeRelationship: '',
+            beneficiaryDeclaration: false,
+        };
+    }
     async getDocumentById(documentId, userId, isAdmin = false) {
         const document = await this.prisma.kycDocument.findUnique({
             where: { id: documentId },

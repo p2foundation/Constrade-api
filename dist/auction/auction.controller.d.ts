@@ -24,6 +24,7 @@ export declare class AuctionController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -66,6 +67,7 @@ export declare class AuctionController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         bids: ({
             user: {
@@ -134,6 +136,7 @@ export declare class AuctionController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -176,6 +179,7 @@ export declare class AuctionController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         bids: {
             id: string;
@@ -224,6 +228,7 @@ export declare class AuctionController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -266,6 +271,7 @@ export declare class AuctionController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -308,6 +314,7 @@ export declare class AuctionController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         bids: {
             id: string;
@@ -379,6 +386,7 @@ export declare class AuctionController {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -441,6 +449,7 @@ export declare class AuctionController {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -527,6 +536,7 @@ export declare class AuctionController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         bids: ({
             user: {

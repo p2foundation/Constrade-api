@@ -39,6 +39,7 @@ export declare class PortfolioService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -50,9 +51,9 @@ export declare class PortfolioService {
             maturityDate: Date;
             couponRate: number | null;
             isMatured: boolean;
-            isRedeemed: boolean;
             purchaseDate: Date;
             nextCouponDate: Date | null;
+            isRedeemed: boolean;
         })[];
         holdingsByType: Record<string, any[]>;
         recentTransactions: {
@@ -94,6 +95,7 @@ export declare class PortfolioService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -105,9 +107,9 @@ export declare class PortfolioService {
             maturityDate: Date;
             couponRate: number | null;
             isMatured: boolean;
-            isRedeemed: boolean;
             purchaseDate: Date;
             nextCouponDate: Date | null;
+            isRedeemed: boolean;
         })[];
     }>;
     getUserHoldings(userId: string): Promise<({
@@ -129,6 +131,7 @@ export declare class PortfolioService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -140,9 +143,9 @@ export declare class PortfolioService {
         maturityDate: Date;
         couponRate: number | null;
         isMatured: boolean;
-        isRedeemed: boolean;
         purchaseDate: Date;
         nextCouponDate: Date | null;
+        isRedeemed: boolean;
     })[]>;
     getHoldingById(holdingId: string, userId: string): Promise<{
         security: {
@@ -163,6 +166,7 @@ export declare class PortfolioService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         transactions: {
             id: string;
@@ -194,9 +198,9 @@ export declare class PortfolioService {
         maturityDate: Date;
         couponRate: number | null;
         isMatured: boolean;
-        isRedeemed: boolean;
         purchaseDate: Date;
         nextCouponDate: Date | null;
+        isRedeemed: boolean;
     }>;
     getUserTransactions(userId: string, limit?: number, offset?: number): Promise<{
         transactions: ({
@@ -332,6 +336,7 @@ export declare class PortfolioService {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;
@@ -343,9 +348,9 @@ export declare class PortfolioService {
                 maturityDate: Date;
                 couponRate: number | null;
                 isMatured: boolean;
-                isRedeemed: boolean;
                 purchaseDate: Date;
                 nextCouponDate: Date | null;
+                isRedeemed: boolean;
             })[];
             holdingsByType: Record<string, any[]>;
             recentTransactions: {
@@ -387,6 +392,7 @@ export declare class PortfolioService {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;
@@ -398,9 +404,9 @@ export declare class PortfolioService {
                 maturityDate: Date;
                 couponRate: number | null;
                 isMatured: boolean;
-                isRedeemed: boolean;
                 purchaseDate: Date;
                 nextCouponDate: Date | null;
+                isRedeemed: boolean;
             })[];
         };
         generatedAt: Date;
@@ -470,9 +476,9 @@ export declare class PortfolioService {
             maturityDate: Date;
             couponRate: number | null;
             isMatured: boolean;
-            isRedeemed: boolean;
             purchaseDate: Date;
             nextCouponDate: Date | null;
+            isRedeemed: boolean;
         })[];
     }>;
 }

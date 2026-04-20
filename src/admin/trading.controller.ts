@@ -5,6 +5,7 @@ import {
   Request,
   Query,
 } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../common/guards/at.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { IpWhitelistGuard } from '../common/guards/ip-whitelist.guard';
@@ -12,12 +13,14 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '@prisma/client';
 import { TradingStatsService } from './trading-stats.service';
 
-// Simple test endpoint (guarded)
+@ApiTags('Admin Trading')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard, IpWhitelistGuard)
 @Roles(UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.DEVELOPER)
 @Controller('admin/trading-test')
 export class AdminTradingTestController {
   @Get('ping')
+  @ApiOperation({ summary: 'Ping test', description: 'Test admin trading controller routing' })
   getPing() {
     return {
       message: '✅ Admin trading controller routing works!',
@@ -34,26 +37,22 @@ export class AdminTradingTestController {
   UserRole.ANALYST,
   UserRole.PRIMARY_DEALER,
 )
+@ApiTags('Admin Trading')
+@ApiBearerAuth()
 @Controller('admin/trading')
 export class AdminTradingController {
   constructor(
     private readonly tradingStatsService: TradingStatsService,
   ) {}
 
-  /**
-   * Get trading statistics for admin dashboard
-   * GET /api/v1/admin/trading/stats
-   */
   @Get('stats')
+  @ApiOperation({ summary: 'Get trading statistics', description: 'Get trading statistics for admin dashboard' })
   async getTradingStats() {
     return this.tradingStatsService.getTradingStats();
   }
 
-  /**
-   * Get treasury bills auctions list
-   * GET /api/v1/admin/trading/treasury-bills
-   */
   @Get('treasury-bills')
+  @ApiOperation({ summary: 'Get treasury bills', description: 'Get treasury bills auctions list with filters' })
   async getTreasuryBills(
     @Query('status') status?: string,
     @Query('search') search?: string,
@@ -68,11 +67,8 @@ export class AdminTradingController {
     });
   }
 
-  /**
-   * Get government bonds auctions list
-   * GET /api/v1/admin/trading/government-bonds
-   */
   @Get('government-bonds')
+  @ApiOperation({ summary: 'Get government bonds', description: 'Get government bonds auctions list with filters' })
   async getGovernmentBonds(
     @Query('status') status?: string,
     @Query('search') search?: string,
@@ -87,11 +83,8 @@ export class AdminTradingController {
     });
   }
 
-  /**
-   * Get repo agreements list
-   * GET /api/v1/admin/trading/repos
-   */
   @Get('repos')
+  @ApiOperation({ summary: 'Get repo agreements', description: 'Get repo agreements list with filters' })
   async getRepoAgreements(
     @Query('status') status?: string,
     @Query('search') search?: string,
@@ -106,11 +99,8 @@ export class AdminTradingController {
     });
   }
 
-  /**
-   * Get corporate bond issues list
-   * GET /api/v1/admin/trading/corporate-bonds
-   */
   @Get('corporate-bonds')
+  @ApiOperation({ summary: 'Get corporate bonds', description: 'Get corporate bond issues list with filters' })
   async getCorporateBondIssues(
     @Query('status') status?: string,
     @Query('search') search?: string,

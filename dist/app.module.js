@@ -27,6 +27,7 @@ const trading_module_1 = require("./trading/trading.module");
 const users_module_1 = require("./users/users.module");
 const health_controller_1 = require("./health/health.controller");
 const user_activity_module_1 = require("./user-activity/user-activity.module");
+const settlement_module_1 = require("./settlement/settlement.module");
 const correlation_id_middleware_1 = require("./common/middleware/correlation-id.middleware");
 let AppModule = class AppModule {
     configure(consumer) {
@@ -55,6 +56,7 @@ exports.AppModule = AppModule = __decorate([
             trading_module_1.TradingModule,
             users_module_1.UsersModule,
             user_activity_module_1.UserActivityModule,
+            settlement_module_1.SettlementModule,
         ],
         controllers: [app_controller_1.AppController, health_controller_1.HealthController],
         providers: [app_service_1.AppService],

@@ -22,16 +22,17 @@ export declare class MarketDataService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
         createdAt: Date;
         date: Date;
+        duration: number | null;
         securityId: string;
         trades: number;
         volume: number;
         changePercent: number | null;
-        duration: number | null;
         value: number;
         accruedInterest: number | null;
         openPrice: number | null;
@@ -73,16 +74,17 @@ export declare class MarketDataService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
         createdAt: Date;
         date: Date;
+        duration: number | null;
         securityId: string;
         trades: number;
         volume: number;
         changePercent: number | null;
-        duration: number | null;
         value: number;
         accruedInterest: number | null;
         openPrice: number | null;
@@ -173,16 +175,17 @@ export declare class MarketDataService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
             createdAt: Date;
             date: Date;
+            duration: number | null;
             securityId: string;
             trades: number;
             volume: number;
             changePercent: number | null;
-            duration: number | null;
             value: number;
             accruedInterest: number | null;
             openPrice: number | null;
@@ -224,16 +227,17 @@ export declare class MarketDataService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
             createdAt: Date;
             date: Date;
+            duration: number | null;
             securityId: string;
             trades: number;
             volume: number;
             changePercent: number | null;
-            duration: number | null;
             value: number;
             accruedInterest: number | null;
             openPrice: number | null;
@@ -275,16 +279,17 @@ export declare class MarketDataService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
             createdAt: Date;
             date: Date;
+            duration: number | null;
             securityId: string;
             trades: number;
             volume: number;
             changePercent: number | null;
-            duration: number | null;
             value: number;
             accruedInterest: number | null;
             openPrice: number | null;

@@ -140,8 +140,9 @@ export declare class AdminKycService {
     updateUserKyc(userId: string, updateDto: UpdateUserKycDto, adminId: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -158,7 +159,6 @@ export declare class AdminKycService {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;

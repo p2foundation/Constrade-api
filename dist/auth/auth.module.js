@@ -32,9 +32,9 @@ exports.AuthModule = AuthModule = __decorate([
                 imports: [config_1.ConfigModule],
                 inject: [config_1.ConfigService],
                 useFactory: async (configService) => ({
-                    secret: configService.get('JWT_SECRET'),
+                    secret: configService.get('JWT_SECRET') || 'default-secret',
                     signOptions: {
-                        expiresIn: configService.get('JWT_EXPIRES_IN', '15m'),
+                        expiresIn: (configService.get('JWT_EXPIRES_IN') || '15m'),
                     },
                 }),
             }),

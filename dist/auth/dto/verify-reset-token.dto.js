@@ -10,12 +10,17 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.VerifyResetTokenDto = void 0;
+const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class VerifyResetTokenDto {
     token;
 }
 exports.VerifyResetTokenDto = VerifyResetTokenDto;
 __decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Password reset token to verify validity',
+        example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+    }),
     (0, class_validator_1.IsNotEmpty)({ message: 'Reset token is required' }),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)

@@ -155,22 +155,28 @@ let AuthService = class AuthService {
         }
     }
     async login(user) {
-        const fullUser = await this.prisma.user.findUnique({
-            where: { id: user.id },
-        });
-        if (!fullUser) {
-            throw new common_1.UnauthorizedException('User not found');
+        try {
+            const fullUser = await this.prisma.user.findUnique({
+                where: { id: user.id },
+            });
+            if (!fullUser) {
+                throw new common_1.UnauthorizedException('User not found');
+            }
+            if (fullUser.status !== 'ACTIVE') {
+                throw new common_1.UnauthorizedException('Account is not active');
+            }
+            const tokens = await this.getTokens(fullUser.id, fullUser.email, fullUser.role);
+            await this.updateRefreshToken(fullUser.id, tokens.refreshToken);
+            await this.prisma.user.update({
+                where: { id: fullUser.id },
+                data: { lastLoginAt: new Date() },
+            });
+            return tokens;
         }
-        if (fullUser.status !== 'ACTIVE') {
-            throw new common_1.UnauthorizedException('Account is not active');
+        catch (error) {
+            console.error('Login error:', error);
+            throw error;
         }
-        const tokens = await this.getTokens(fullUser.id, fullUser.email, fullUser.role);
-        await this.updateRefreshToken(fullUser.id, tokens.refreshToken);
-        await this.prisma.user.update({
-            where: { id: fullUser.id },
-            data: { lastLoginAt: new Date() },
-        });
-        return tokens;
     }
     async logout(userId) {
         await this.prisma.user.updateMany({
@@ -202,27 +208,24 @@ let AuthService = class AuthService {
             data: { refreshToken: hashedRefreshToken },
         });
     }
-    hashData(data) {
-        return bcrypt.hash(data, 10);
+    async hashData(data) {
+        return await bcrypt.hash(data, 10);
     }
     async getTokens(userId, email, role) {
+        const payload = {
+            sub: userId,
+            email,
+            role,
+        };
+        const refreshJwtService = new jwt_1.JwtService({
+            secret: this.config.get('JWT_REFRESH_SECRET'),
+            signOptions: {
+                expiresIn: (this.config.get('JWT_REFRESH_EXPIRES_IN') || '7d'),
+            },
+        });
         const [accessToken, refreshToken] = await Promise.all([
-            this.jwtService.signAsync({
-                sub: userId,
-                email,
-                role,
-            }, {
-                secret: this.config.get('JWT_SECRET'),
-                expiresIn: this.config.get('JWT_EXPIRES_IN') || '15m',
-            }),
-            this.jwtService.signAsync({
-                sub: userId,
-                email,
-                role,
-            }, {
-                secret: this.config.get('JWT_REFRESH_SECRET'),
-                expiresIn: this.config.get('JWT_REFRESH_EXPIRES_IN') || '7d',
-            }),
+            this.jwtService.signAsync(payload),
+            refreshJwtService.signAsync(payload),
         ]);
         return {
             accessToken,

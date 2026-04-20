@@ -21,6 +21,7 @@ const update_security_dto_1 = require("./dto/update-security.dto");
 const at_guard_1 = require("../common/guards/at.guard");
 const roles_guard_1 = require("../common/guards/roles.guard");
 const roles_decorator_1 = require("../common/decorators/roles.decorator");
+const public_decorator_1 = require("../common/decorators/public.decorator");
 const client_1 = require("@prisma/client");
 const securities_dto_1 = require("./dto/securities.dto");
 let SecuritiesController = class SecuritiesController {
@@ -127,6 +128,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], SecuritiesController.prototype, "createSample", null);
 __decorate([
+    (0, public_decorator_1.Public)(),
     (0, common_1.Get)(),
     (0, swagger_1.ApiOperation)({
         summary: 'Get all securities',
@@ -136,10 +138,6 @@ __decorate([
         status: 200,
         description: 'Securities retrieved successfully',
         type: securities_dto_1.SecurityListResponseDto,
-    }),
-    (0, swagger_1.ApiResponse)({
-        status: 401,
-        description: 'Unauthorized - Authentication required',
     }),
     (0, swagger_1.ApiQuery)({ name: 'type', required: false, description: 'Filter by security type' }),
     (0, swagger_1.ApiQuery)({ name: 'isActive', required: false, description: 'Filter by active status' }),
@@ -155,6 +153,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], SecuritiesController.prototype, "findAll", null);
 __decorate([
+    (0, public_decorator_1.Public)(),
     (0, common_1.Get)('stats'),
     (0, swagger_1.ApiOperation)({
         summary: 'Get market statistics',
@@ -165,15 +164,12 @@ __decorate([
         description: 'Market statistics retrieved successfully',
         type: securities_dto_1.MarketSummaryDto,
     }),
-    (0, swagger_1.ApiResponse)({
-        status: 401,
-        description: 'Unauthorized - Authentication required',
-    }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], SecuritiesController.prototype, "getMarketStats", null);
 __decorate([
+    (0, public_decorator_1.Public)(),
     (0, common_1.Get)('yield-curve'),
     (0, swagger_1.ApiOperation)({
         summary: 'Get yield curve data',
@@ -184,15 +180,12 @@ __decorate([
         description: 'Yield curve data retrieved successfully',
         type: 'object',
     }),
-    (0, swagger_1.ApiResponse)({
-        status: 401,
-        description: 'Unauthorized - Authentication required',
-    }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], SecuritiesController.prototype, "getYieldCurve", null);
 __decorate([
+    (0, public_decorator_1.Public)(),
     (0, common_1.Get)('treasury-bills'),
     (0, swagger_1.ApiOperation)({
         summary: 'Get treasury bills',
@@ -203,15 +196,12 @@ __decorate([
         description: 'Treasury bills retrieved successfully',
         type: [securities_dto_1.SecurityDto],
     }),
-    (0, swagger_1.ApiResponse)({
-        status: 401,
-        description: 'Unauthorized - Authentication required',
-    }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], SecuritiesController.prototype, "getTreasuryBills", null);
 __decorate([
+    (0, public_decorator_1.Public)(),
     (0, common_1.Get)('treasury-bonds'),
     (0, swagger_1.ApiOperation)({
         summary: 'Get treasury bonds',
@@ -222,15 +212,12 @@ __decorate([
         description: 'Treasury bonds retrieved successfully',
         type: [securities_dto_1.SecurityDto],
     }),
-    (0, swagger_1.ApiResponse)({
-        status: 401,
-        description: 'Unauthorized - Authentication required',
-    }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], SecuritiesController.prototype, "getTreasuryBonds", null);
 __decorate([
+    (0, public_decorator_1.Public)(),
     (0, common_1.Get)('search'),
     (0, swagger_1.ApiOperation)({
         summary: 'Search securities',
@@ -241,10 +228,6 @@ __decorate([
         description: 'Search results retrieved successfully',
         type: [securities_dto_1.SecurityDto],
     }),
-    (0, swagger_1.ApiResponse)({
-        status: 401,
-        description: 'Unauthorized - Authentication required',
-    }),
     (0, swagger_1.ApiQuery)({ name: 'q', required: true, description: 'Search query' }),
     __param(0, (0, common_1.Query)('q')),
     __metadata("design:type", Function),
@@ -252,6 +235,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], SecuritiesController.prototype, "search", null);
 __decorate([
+    (0, public_decorator_1.Public)(),
     (0, common_1.Get)('type/:type'),
     (0, swagger_1.ApiOperation)({
         summary: 'Get securities by type',
@@ -262,10 +246,6 @@ __decorate([
         description: 'Securities retrieved successfully',
         type: [securities_dto_1.SecurityDto],
     }),
-    (0, swagger_1.ApiResponse)({
-        status: 401,
-        description: 'Unauthorized - Authentication required',
-    }),
     (0, swagger_1.ApiParam)({ name: 'type', description: 'Security type', enum: ['TREASURY_BILL', 'TREASURY_BOND', 'FIXED_RATE_BOND', 'FLOATING_RATE_NOTE'] }),
     __param(0, (0, common_1.Param)('type')),
     __metadata("design:type", Function),
@@ -273,6 +253,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], SecuritiesController.prototype, "getByType", null);
 __decorate([
+    (0, public_decorator_1.Public)(),
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({
         summary: 'Get security by ID',
@@ -282,10 +263,6 @@ __decorate([
         status: 200,
         description: 'Security retrieved successfully',
         type: securities_dto_1.SecurityDto,
-    }),
-    (0, swagger_1.ApiResponse)({
-        status: 401,
-        description: 'Unauthorized - Authentication required',
     }),
     (0, swagger_1.ApiResponse)({
         status: 404,
@@ -298,6 +275,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], SecuritiesController.prototype, "findOne", null);
 __decorate([
+    (0, public_decorator_1.Public)(),
     (0, common_1.Get)(':id/performance'),
     (0, swagger_1.ApiOperation)({
         summary: 'Get security performance',
@@ -307,10 +285,6 @@ __decorate([
         status: 200,
         description: 'Security performance retrieved successfully',
         type: 'object',
-    }),
-    (0, swagger_1.ApiResponse)({
-        status: 401,
-        description: 'Unauthorized - Authentication required',
     }),
     (0, swagger_1.ApiResponse)({
         status: 404,

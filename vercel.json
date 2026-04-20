@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "name": "treasurydirect-ghana-api",
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/dist/main.js"
+    }
+  ],
+  "env": {
+    "NODE_ENV": "production",
+    "PORT": "3001"
+  },
+  "functions": {
+    "dist/main.js": {
+      "maxDuration": 30,
+      "runtime": "nodejs18.x"
+    }
+  },
+  "installCommand": "npm install -g pnpm && pnpm install",
+  "buildCommand": "npx prisma generate && npm run build",
+  "outputDirectory": "dist",
+  "framework": null
+}

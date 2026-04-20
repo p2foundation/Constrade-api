@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminReportsController = void 0;
 const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
 const reports_service_1 = require("./reports.service");
 const at_guard_1 = require("../common/guards/at.guard");
 const roles_guard_1 = require("../common/guards/roles.guard");
@@ -94,6 +95,7 @@ let AdminReportsController = class AdminReportsController {
 exports.AdminReportsController = AdminReportsController;
 __decorate([
     (0, common_1.Get)(':type'),
+    (0, swagger_1.ApiOperation)({ summary: 'Generate report', description: 'Generate and download a report (users, auctions, transactions, bids, kyc) in CSV or PDF format' }),
     __param(0, (0, common_1.Param)('type')),
     __param(1, (0, common_1.Query)()),
     __param(2, (0, common_1.Res)()),
@@ -104,6 +106,8 @@ __decorate([
 exports.AdminReportsController = AdminReportsController = __decorate([
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard, ip_whitelist_guard_1.IpWhitelistGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.SUPER_ADMIN, client_1.UserRole.ADMIN, client_1.UserRole.DEVELOPER, client_1.UserRole.ANALYST, client_1.UserRole.PRIMARY_DEALER, client_1.UserRole.COMPLIANCE_OFFICER),
+    (0, swagger_1.ApiTags)('Admin Reports'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Controller)('admin/reports'),
     __metadata("design:paramtypes", [reports_service_1.ReportsService])
 ], AdminReportsController);

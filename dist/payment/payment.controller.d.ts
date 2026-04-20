@@ -126,6 +126,7 @@ export declare class PaymentController {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         } | null;
         auction: {
             id: string;
@@ -178,9 +179,9 @@ export declare class PaymentController {
             maturityDate: Date;
             couponRate: number | null;
             isMatured: boolean;
-            isRedeemed: boolean;
             purchaseDate: Date;
             nextCouponDate: Date | null;
+            isRedeemed: boolean;
         } | null;
     } & {
         id: string;

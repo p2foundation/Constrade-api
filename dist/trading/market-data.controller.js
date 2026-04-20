@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MarketDataController = void 0;
 const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
 const market_data_service_1 = require("./market-data.service");
 let MarketDataController = class MarketDataController {
     marketDataService;
@@ -64,6 +65,7 @@ let MarketDataController = class MarketDataController {
 exports.MarketDataController = MarketDataController;
 __decorate([
     (0, common_1.Get)(':securityId/price'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get current price', description: 'Get the current price for a security' }),
     __param(0, (0, common_1.Param)('securityId')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -71,6 +73,7 @@ __decorate([
 ], MarketDataController.prototype, "getCurrentPrice", null);
 __decorate([
     (0, common_1.Get)(':securityId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get market data', description: 'Get market data for a security on a specific date' }),
     __param(0, (0, common_1.Param)('securityId')),
     __param(1, (0, common_1.Query)('date')),
     __metadata("design:type", Function),
@@ -79,6 +82,7 @@ __decorate([
 ], MarketDataController.prototype, "getMarketData", null);
 __decorate([
     (0, common_1.Get)(':securityId/history'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get historical data', description: 'Get historical market data for a date range' }),
     __param(0, (0, common_1.Param)('securityId')),
     __param(1, (0, common_1.Query)('from')),
     __param(2, (0, common_1.Query)('to')),
@@ -88,6 +92,7 @@ __decorate([
 ], MarketDataController.prototype, "getHistoricalData", null);
 __decorate([
     (0, common_1.Get)(':securityId/orderbook'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get order book', description: 'Get the current order book (bids/asks) for a security' }),
     __param(0, (0, common_1.Param)('securityId')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -95,6 +100,7 @@ __decorate([
 ], MarketDataController.prototype, "getOrderBook", null);
 __decorate([
     (0, common_1.Get)(':securityId/trades'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get recent trades', description: 'Get recent trades for a security' }),
     __param(0, (0, common_1.Param)('securityId')),
     __param(1, (0, common_1.Query)('limit')),
     __metadata("design:type", Function),
@@ -103,6 +109,7 @@ __decorate([
 ], MarketDataController.prototype, "getRecentTrades", null);
 __decorate([
     (0, common_1.Get)(':securityId/price-history'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get price history', description: 'Get price history for charts over a number of days' }),
     __param(0, (0, common_1.Param)('securityId')),
     __param(1, (0, common_1.Query)('days')),
     __metadata("design:type", Function),
@@ -111,12 +118,14 @@ __decorate([
 ], MarketDataController.prototype, "getPriceHistory", null);
 __decorate([
     (0, common_1.Get)('yield-curve'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get yield curve', description: 'Get the current government securities yield curve' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], MarketDataController.prototype, "getYieldCurve", null);
 __decorate([
     (0, common_1.Get)('statistics'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get market statistics', description: 'Get overall market statistics for a date' }),
     __param(0, (0, common_1.Query)('date')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -124,6 +133,7 @@ __decorate([
 ], MarketDataController.prototype, "getMarketStatistics", null);
 __decorate([
     (0, common_1.Get)(':securityId/vwap'),
+    (0, swagger_1.ApiOperation)({ summary: 'Calculate VWAP', description: 'Calculate Volume Weighted Average Price for a security' }),
     __param(0, (0, common_1.Param)('securityId')),
     __param(1, (0, common_1.Query)('date')),
     __metadata("design:type", Function),
@@ -132,12 +142,14 @@ __decorate([
 ], MarketDataController.prototype, "calculateVWAP", null);
 __decorate([
     (0, common_1.Get)(':securityId/ytm'),
+    (0, swagger_1.ApiOperation)({ summary: 'Calculate YTM', description: 'Calculate Yield to Maturity for a bond security' }),
     __param(0, (0, common_1.Param)('securityId')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
 ], MarketDataController.prototype, "calculateYTM", null);
 exports.MarketDataController = MarketDataController = __decorate([
+    (0, swagger_1.ApiTags)('Market Data'),
     (0, common_1.Controller)('market-data'),
     __metadata("design:paramtypes", [market_data_service_1.MarketDataService])
 ], MarketDataController);

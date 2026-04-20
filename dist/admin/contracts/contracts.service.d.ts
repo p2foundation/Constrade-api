@@ -14,8 +14,9 @@ export declare class ContractsService {
         user: {
             id: string;
             createdAt: Date;
-            email: string;
+            title: string | null;
             password: string;
+            email: string;
             firstName: string | null;
             lastName: string | null;
             organizationName: string | null;
@@ -32,7 +33,6 @@ export declare class ContractsService {
             city: string | null;
             country: string;
             postalCode: string | null;
-            title: string | null;
             refreshToken: string | null;
             isEmailVerified: boolean;
             isPhoneVerified: boolean;
@@ -130,6 +130,7 @@ export declare class ContractsService {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;
@@ -189,6 +190,7 @@ export declare class ContractsService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -243,6 +245,7 @@ export declare class ContractsService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -330,8 +333,9 @@ export declare class ContractsService {
         user: {
             id: string;
             createdAt: Date;
-            email: string;
+            title: string | null;
             password: string;
+            email: string;
             firstName: string | null;
             lastName: string | null;
             organizationName: string | null;
@@ -348,7 +352,6 @@ export declare class ContractsService {
             city: string | null;
             country: string;
             postalCode: string | null;
-            title: string | null;
             refreshToken: string | null;
             isEmailVerified: boolean;
             isPhoneVerified: boolean;
@@ -446,6 +449,7 @@ export declare class ContractsService {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;
@@ -505,12 +509,14 @@ export declare class ContractsService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
             buyer: {
                 id: string;
                 createdAt: Date;
-                email: string;
+                title: string | null;
                 password: string;
+                email: string;
                 firstName: string | null;
                 lastName: string | null;
                 organizationName: string | null;
@@ -527,7 +533,6 @@ export declare class ContractsService {
                 city: string | null;
                 country: string;
                 postalCode: string | null;
-                title: string | null;
                 refreshToken: string | null;
                 isEmailVerified: boolean;
                 isPhoneVerified: boolean;
@@ -608,8 +613,9 @@ export declare class ContractsService {
             seller: {
                 id: string;
                 createdAt: Date;
-                email: string;
+                title: string | null;
                 password: string;
+                email: string;
                 firstName: string | null;
                 lastName: string | null;
                 organizationName: string | null;
@@ -626,7 +632,6 @@ export declare class ContractsService {
                 city: string | null;
                 country: string;
                 postalCode: string | null;
-                title: string | null;
                 refreshToken: string | null;
                 isEmailVerified: boolean;
                 isPhoneVerified: boolean;
@@ -757,12 +762,14 @@ export declare class ContractsService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
             buyer: {
                 id: string;
                 createdAt: Date;
-                email: string;
+                title: string | null;
                 password: string;
+                email: string;
                 firstName: string | null;
                 lastName: string | null;
                 organizationName: string | null;
@@ -779,7 +786,6 @@ export declare class ContractsService {
                 city: string | null;
                 country: string;
                 postalCode: string | null;
-                title: string | null;
                 refreshToken: string | null;
                 isEmailVerified: boolean;
                 isPhoneVerified: boolean;
@@ -860,8 +866,9 @@ export declare class ContractsService {
             seller: {
                 id: string;
                 createdAt: Date;
-                email: string;
+                title: string | null;
                 password: string;
+                email: string;
                 firstName: string | null;
                 lastName: string | null;
                 organizationName: string | null;
@@ -878,7 +885,6 @@ export declare class ContractsService {
                 city: string | null;
                 country: string;
                 postalCode: string | null;
-                title: string | null;
                 refreshToken: string | null;
                 isEmailVerified: boolean;
                 isPhoneVerified: boolean;

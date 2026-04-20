@@ -1,7 +1,9 @@
 import { Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../prisma/prisma.service';
-declare const JwtStrategy_base: new (...args: any[]) => Strategy;
+declare const JwtStrategy_base: new (...args: [opt: import("passport-jwt").StrategyOptions] | [opt: import("passport-jwt").StrategyOptions]) => Strategy & {
+    validate(...args: any[]): unknown;
+};
 export declare class JwtStrategy extends JwtStrategy_base {
     private readonly prisma;
     private readonly configService;
@@ -9,6 +11,7 @@ export declare class JwtStrategy extends JwtStrategy_base {
     validate(payload: any): Promise<{
         id: string;
         createdAt: Date;
+        title: string | null;
         email: string;
         firstName: string | null;
         lastName: string | null;
@@ -26,7 +29,6 @@ export declare class JwtStrategy extends JwtStrategy_base {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
         isKycVerified: boolean;

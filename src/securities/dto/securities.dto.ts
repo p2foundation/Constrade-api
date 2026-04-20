@@ -59,6 +59,18 @@ export class SecurityDto {
   })
   minDenomination: number;
 
+  @ApiPropertyOptional({
+    description: 'Sector',
+    example: 'Government',
+  })
+  sector?: string;
+
+  @ApiPropertyOptional({
+    description: 'Prospectus URL',
+    example: 'https://example.com/prospectus.pdf',
+  })
+  prospectusUrl?: string;
+
   @ApiProperty({
     description: 'Is security active',
     example: true,

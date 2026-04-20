@@ -22,6 +22,8 @@ class SecurityDto {
     couponRate;
     faceValue;
     minDenomination;
+    sector;
+    prospectusUrl;
     isActive;
     isTradable;
     currentPrice;
@@ -99,6 +101,20 @@ __decorate([
     }),
     __metadata("design:type", Number)
 ], SecurityDto.prototype, "minDenomination", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Sector',
+        example: 'Government',
+    }),
+    __metadata("design:type", String)
+], SecurityDto.prototype, "sector", void 0);
+__decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Prospectus URL',
+        example: 'https://example.com/prospectus.pdf',
+    }),
+    __metadata("design:type", String)
+], SecurityDto.prototype, "prospectusUrl", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Is security active',

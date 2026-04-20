@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateKycDocumentDto = void 0;
+const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class CreateKycDocumentDto {
     documentType;
@@ -17,10 +18,12 @@ class CreateKycDocumentDto {
 }
 exports.CreateKycDocumentDto = CreateKycDocumentDto;
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'Type of KYC document', example: 'GHANA_CARD', enum: ['GHANA_CARD', 'PASSPORT', 'TIN_CERTIFICATE', 'UTILITY_BILL', 'BANK_STATEMENT', 'SELFIE'] }),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateKycDocumentDto.prototype, "documentType", void 0);
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'URL of the uploaded document', example: 'https://storage.example.com/kyc/docs/ghana-card-front-abc123.jpg' }),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateKycDocumentDto.prototype, "documentUrl", void 0);

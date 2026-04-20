@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UsersController = void 0;
 const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
 const users_service_1 = require("./users.service");
 const roles_decorator_1 = require("../common/decorators/roles.decorator");
 const roles_guard_1 = require("../common/guards/roles.guard");
@@ -41,6 +42,7 @@ let UsersController = class UsersController {
 exports.UsersController = UsersController;
 __decorate([
     (0, common_1.Get)(),
+    (0, swagger_1.ApiOperation)({ summary: 'List all users', description: 'Get all users (Admin only)' }),
     (0, roles_decorator_1.Roles)('SUPER_ADMIN', 'ADMIN'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
@@ -48,6 +50,7 @@ __decorate([
 ], UsersController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)(':id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get user by ID', description: 'Get a specific user by ID (Admin only)' }),
     (0, roles_decorator_1.Roles)('SUPER_ADMIN', 'ADMIN'),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -56,6 +59,7 @@ __decorate([
 ], UsersController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Patch)(':id/status'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update user status', description: 'Update a user account status (Admin only)' }),
     (0, roles_decorator_1.Roles)('SUPER_ADMIN', 'ADMIN'),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -65,6 +69,7 @@ __decorate([
 ], UsersController.prototype, "updateStatus", null);
 __decorate([
     (0, common_1.Patch)(':id/role'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update user role', description: 'Update a user role (Super Admin only)' }),
     (0, roles_decorator_1.Roles)('SUPER_ADMIN'),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -74,6 +79,7 @@ __decorate([
 ], UsersController.prototype, "updateRole", null);
 __decorate([
     (0, common_1.Delete)(':id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Delete user', description: 'Delete a user account (Super Admin only)' }),
     (0, roles_decorator_1.Roles)('SUPER_ADMIN'),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -81,6 +87,8 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], UsersController.prototype, "remove", null);
 exports.UsersController = UsersController = __decorate([
+    (0, swagger_1.ApiTags)('Users'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Controller)('users'),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
     __metadata("design:paramtypes", [users_service_1.UsersService])

@@ -12,6 +12,11 @@ export interface Tokens {
     accessToken: string;
     refreshToken: string;
 }
+export interface JwtPayload {
+    sub: string;
+    email: string;
+    role: string;
+}
 export declare class AuthService {
     private prisma;
     private jwtService;
@@ -30,6 +35,7 @@ export declare class AuthService {
     updateProfile(userId: string, updateProfileDto: UpdateProfileDto): Promise<{
         id: string;
         createdAt: Date;
+        title: string | null;
         email: string;
         firstName: string | null;
         lastName: string | null;
@@ -47,7 +53,6 @@ export declare class AuthService {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
         isKycVerified: boolean;

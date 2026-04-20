@@ -174,18 +174,21 @@ let AdminController = class AdminController {
 exports.AdminController = AdminController;
 __decorate([
     (0, common_1.Get)('dashboard/overview'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get dashboard overview', description: 'Get admin dashboard statistics and overview data' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], AdminController.prototype, "getDashboardOverview", null);
 __decorate([
     (0, common_1.Get)('users/stats'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get user statistics', description: 'Get user registration and status statistics' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], AdminController.prototype, "getUserStats", null);
 __decorate([
     (0, common_1.Get)('users'),
+    (0, swagger_1.ApiOperation)({ summary: 'List users', description: 'Get paginated list of all users with optional filters' }),
     __param(0, (0, common_1.Query)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -193,6 +196,7 @@ __decorate([
 ], AdminController.prototype, "getUsers", null);
 __decorate([
     (0, common_1.Get)('users/csd'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get CSD accounts', description: 'Get all CSD (Central Securities Depository) accounts' }),
     __param(0, (0, common_1.Query)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -200,12 +204,14 @@ __decorate([
 ], AdminController.prototype, "getCsdAccounts", null);
 __decorate([
     (0, common_1.Get)('users/csd/stats'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get CSD statistics', description: 'Get CSD account statistics' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], AdminController.prototype, "getCsdStats", null);
 __decorate([
     (0, common_1.Get)('users/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get user by ID', description: 'Get detailed user information by ID' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -213,6 +219,7 @@ __decorate([
 ], AdminController.prototype, "getUserById", null);
 __decorate([
     (0, common_1.Put)('users/:id/status'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update user status', description: 'Update user account status (activate, suspend, reject)' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -221,6 +228,7 @@ __decorate([
 ], AdminController.prototype, "updateUserStatus", null);
 __decorate([
     (0, common_1.Put)('users/:id/role'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update user role', description: 'Change user role (USER, ADMIN, SUPER_ADMIN, PRIMARY_DEALER)' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)('role')),
     __param(2, (0, common_1.Body)('updatedBy')),
@@ -230,6 +238,7 @@ __decorate([
 ], AdminController.prototype, "updateUserRole", null);
 __decorate([
     (0, common_1.Put)('users/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update user', description: 'Update user profile information' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __param(2, (0, common_1.Body)('updatedBy')),
@@ -239,6 +248,7 @@ __decorate([
 ], AdminController.prototype, "updateUser", null);
 __decorate([
     (0, common_1.Post)('users/:id/activate'),
+    (0, swagger_1.ApiOperation)({ summary: 'Activate user', description: 'Activate a pending or suspended user account' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)('activatedBy')),
@@ -248,6 +258,7 @@ __decorate([
 ], AdminController.prototype, "activateUser", null);
 __decorate([
     (0, common_1.Post)('users/:id/suspend'),
+    (0, swagger_1.ApiOperation)({ summary: 'Suspend user', description: 'Suspend a user account with a reason' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)('reason')),
@@ -258,6 +269,7 @@ __decorate([
 ], AdminController.prototype, "suspendUser", null);
 __decorate([
     (0, common_1.Post)('users/:id/deactivate'),
+    (0, swagger_1.ApiOperation)({ summary: 'Deactivate user', description: 'Deactivate a user account with a reason' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)('reason')),
@@ -268,6 +280,7 @@ __decorate([
 ], AdminController.prototype, "deactivateUser", null);
 __decorate([
     (0, common_1.Delete)('users/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Delete user', description: 'Permanently delete a user account' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)('deletedBy')),
     __metadata("design:type", Function),
@@ -276,12 +289,14 @@ __decorate([
 ], AdminController.prototype, "deleteUser", null);
 __decorate([
     (0, common_1.Get)('system/settings'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get system settings', description: 'Get all system configuration settings' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], AdminController.prototype, "getSystemSettings", null);
 __decorate([
     (0, common_1.Put)('system/settings'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update system settings', description: 'Update system configuration settings' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -289,6 +304,7 @@ __decorate([
 ], AdminController.prototype, "updateSystemSettings", null);
 __decorate([
     (0, common_1.Get)('auctions'),
+    (0, swagger_1.ApiOperation)({ summary: 'List auctions', description: 'Get paginated list of all auctions' }),
     __param(0, (0, common_1.Query)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -296,6 +312,7 @@ __decorate([
 ], AdminController.prototype, "getAuctions", null);
 __decorate([
     (0, common_1.Get)('auctions/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get auction by ID', description: 'Get detailed auction information' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -303,6 +320,7 @@ __decorate([
 ], AdminController.prototype, "getAuctionById", null);
 __decorate([
     (0, common_1.Post)('auctions'),
+    (0, swagger_1.ApiOperation)({ summary: 'Create auction', description: 'Create a new treasury securities auction' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, get_current_user_id_decorator_1.GetCurrentUserId)()),
@@ -312,6 +330,7 @@ __decorate([
 ], AdminController.prototype, "createAuction", null);
 __decorate([
     (0, common_1.Put)('auctions/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update auction', description: 'Update auction details' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __param(2, (0, get_current_user_id_decorator_1.GetCurrentUserId)()),
@@ -321,6 +340,7 @@ __decorate([
 ], AdminController.prototype, "updateAuction", null);
 __decorate([
     (0, common_1.Post)('auctions/:id/open'),
+    (0, swagger_1.ApiOperation)({ summary: 'Open auction for bidding', description: 'Open an auction to accept bids' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, get_current_user_id_decorator_1.GetCurrentUserId)()),
@@ -330,6 +350,7 @@ __decorate([
 ], AdminController.prototype, "openAuction", null);
 __decorate([
     (0, common_1.Post)('auctions/:id/close'),
+    (0, swagger_1.ApiOperation)({ summary: 'Close auction', description: 'Close an auction and stop accepting bids' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, get_current_user_id_decorator_1.GetCurrentUserId)()),
@@ -339,6 +360,7 @@ __decorate([
 ], AdminController.prototype, "closeAuction", null);
 __decorate([
     (0, common_1.Post)('auctions/:id/results'),
+    (0, swagger_1.ApiOperation)({ summary: 'Process auction results', description: 'Process and publish auction results and allocations' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -349,6 +371,7 @@ __decorate([
 ], AdminController.prototype, "processAuctionResults", null);
 __decorate([
     (0, common_1.Get)('auctions/:id/bids'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get auction bids', description: 'Get all bids for a specific auction' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -356,6 +379,7 @@ __decorate([
 ], AdminController.prototype, "getAuctionBids", null);
 __decorate([
     (0, common_1.Get)('pd-submissions'),
+    (0, swagger_1.ApiOperation)({ summary: 'List PD submissions', description: 'Get all Primary Dealer omnibus submissions' }),
     __param(0, (0, common_1.Query)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -363,6 +387,7 @@ __decorate([
 ], AdminController.prototype, "getPdSubmissions", null);
 __decorate([
     (0, common_1.Get)('pd-submissions/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get PD submission by ID', description: 'Get detailed PD submission information' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -370,6 +395,7 @@ __decorate([
 ], AdminController.prototype, "getPdSubmissionById", null);
 __decorate([
     (0, common_1.Post)('pd-submissions/aggregate'),
+    (0, swagger_1.ApiOperation)({ summary: 'Aggregate PD submission', description: 'Create an omnibus PD submission from auction bids' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     __param(0, (0, common_1.Body)('auctionId')),
     __param(1, (0, common_1.Body)('createdBy')),
@@ -379,6 +405,7 @@ __decorate([
 ], AdminController.prototype, "createPdSubmissionFromAuction", null);
 __decorate([
     (0, common_1.Post)('pd-submissions/:id/submit'),
+    (0, swagger_1.ApiOperation)({ summary: 'Submit PD submission to BoG', description: 'Submit the PD omnibus submission to Bank of Ghana' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)('submittedBy')),
@@ -388,6 +415,7 @@ __decorate([
 ], AdminController.prototype, "submitPdSubmissionToBog", null);
 __decorate([
     (0, common_1.Get)('reports/:type'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get reports', description: 'Get reports by type (transactions, compliance, user-activity, etc.)' }),
     __param(0, (0, common_1.Param)('type')),
     __param(1, (0, common_1.Query)()),
     __metadata("design:type", Function),
@@ -396,6 +424,7 @@ __decorate([
 ], AdminController.prototype, "getReports", null);
 __decorate([
     (0, common_1.Get)('reports/:type/export'),
+    (0, swagger_1.ApiOperation)({ summary: 'Export report', description: 'Export a report as Excel file' }),
     (0, common_1.Header)('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     __param(0, (0, common_1.Param)('type')),
     __param(1, (0, common_1.Query)()),
@@ -406,6 +435,7 @@ __decorate([
 ], AdminController.prototype, "exportReport", null);
 __decorate([
     (0, common_1.Get)('settlements/batches'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get settlement batches', description: 'Get all settlement batches' }),
     __param(0, (0, common_1.Query)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -413,6 +443,7 @@ __decorate([
 ], AdminController.prototype, "getSettlementBatches", null);
 __decorate([
     (0, common_1.Get)('settlements/batches/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get settlement batch', description: 'Get a specific settlement batch by ID' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -420,6 +451,7 @@ __decorate([
 ], AdminController.prototype, "getSettlementBatch", null);
 __decorate([
     (0, common_1.Get)('settlements/batches/:id/instructions'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get settlement instructions', description: 'Get settlement instructions for a batch' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -427,6 +459,7 @@ __decorate([
 ], AdminController.prototype, "getSettlementInstructions", null);
 __decorate([
     (0, common_1.Post)('settlements/batches'),
+    (0, swagger_1.ApiOperation)({ summary: 'Create settlement batch', description: 'Create a new settlement batch' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -435,6 +468,7 @@ __decorate([
 ], AdminController.prototype, "createSettlementBatch", null);
 __decorate([
     (0, common_1.Post)('settlements/generate'),
+    (0, swagger_1.ApiOperation)({ summary: 'Generate settlement instructions', description: 'Generate CSD settlement instructions from auction results' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -443,6 +477,7 @@ __decorate([
 ], AdminController.prototype, "generateSettlementInstructions", null);
 __decorate([
     (0, common_1.Post)('settlements/batches/:id/generate-file'),
+    (0, swagger_1.ApiOperation)({ summary: 'Generate CSD file', description: 'Generate a CSD-compatible settlement file' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -451,6 +486,7 @@ __decorate([
 ], AdminController.prototype, "generateCsdFile", null);
 __decorate([
     (0, common_1.Get)('settlements/batches/:id/download'),
+    (0, swagger_1.ApiOperation)({ summary: 'Download CSD file', description: 'Download the generated CSD settlement file as CSV' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Res)()),
     __metadata("design:type", Function),
@@ -459,6 +495,7 @@ __decorate([
 ], AdminController.prototype, "downloadCsdFile", null);
 __decorate([
     (0, common_1.Post)('settlements/batches/:id/upload'),
+    (0, swagger_1.ApiOperation)({ summary: 'Upload to CSD', description: 'Upload settlement batch to CSD system' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -467,6 +504,7 @@ __decorate([
 ], AdminController.prototype, "uploadToCsd", null);
 __decorate([
     (0, common_1.Post)('settlements/batches/:id/confirm'),
+    (0, swagger_1.ApiOperation)({ summary: 'Confirm settlement', description: 'Confirm a settlement batch has been processed' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -475,6 +513,7 @@ __decorate([
 ], AdminController.prototype, "confirmSettlement", null);
 __decorate([
     (0, common_1.Get)('settlements/pending'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get pending settlements', description: 'Get all pending settlement batches' }),
     __param(0, (0, common_1.Query)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -482,12 +521,14 @@ __decorate([
 ], AdminController.prototype, "getPendingSettlements", null);
 __decorate([
     (0, common_1.Get)('audit-logs'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get audit logs', description: 'Get system audit logs with optional filters' }),
     __param(0, (0, common_1.Query)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], AdminController.prototype, "getAuditLogs", null);
 exports.AdminController = AdminController = __decorate([
+    (0, swagger_1.ApiTags)('Admin'),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard, ip_whitelist_guard_1.IpWhitelistGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.SUPER_ADMIN, client_1.UserRole.ADMIN),
     (0, swagger_1.ApiBearerAuth)('JWT-auth'),

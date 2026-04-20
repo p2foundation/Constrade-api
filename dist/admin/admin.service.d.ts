@@ -109,6 +109,7 @@ export declare class AdminService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -120,9 +121,9 @@ export declare class AdminService {
             maturityDate: Date;
             couponRate: number | null;
             isMatured: boolean;
-            isRedeemed: boolean;
             purchaseDate: Date;
             nextCouponDate: Date | null;
+            isRedeemed: boolean;
         })[];
         kycDocuments: {
             id: string;
@@ -165,8 +166,9 @@ export declare class AdminService {
     } & {
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -183,7 +185,6 @@ export declare class AdminService {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -264,8 +265,9 @@ export declare class AdminService {
     updateUserStatus(userId: string, updateUserStatusDto: any): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -282,7 +284,6 @@ export declare class AdminService {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -363,8 +364,9 @@ export declare class AdminService {
     updateUserRole(userId: string, role: UserRole, updatedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -381,7 +383,6 @@ export declare class AdminService {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -462,8 +463,9 @@ export declare class AdminService {
     updateUser(userId: string, updateData: any, updatedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -480,7 +482,6 @@ export declare class AdminService {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -561,8 +562,9 @@ export declare class AdminService {
     activateUser(userId: string, activatedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -579,7 +581,6 @@ export declare class AdminService {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -660,8 +661,9 @@ export declare class AdminService {
     suspendUser(userId: string, reason: string, suspendedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -678,7 +680,6 @@ export declare class AdminService {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -759,8 +760,9 @@ export declare class AdminService {
     deactivateUser(userId: string, reason: string, deactivatedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -777,7 +779,6 @@ export declare class AdminService {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -858,8 +859,9 @@ export declare class AdminService {
     deleteUser(userId: string, deletedBy: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -876,7 +878,6 @@ export declare class AdminService {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;
@@ -1190,6 +1191,7 @@ export declare class AdminService {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;
@@ -1281,6 +1283,7 @@ export declare class AdminService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -1490,6 +1493,7 @@ export declare class AdminService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
             status: import(".prisma/client").$Enums.AuctionStatus;
             auctionDate: Date;
@@ -1531,8 +1535,9 @@ export declare class AdminService {
             } & {
                 id: string;
                 createdAt: Date;
-                email: string;
+                title: string | null;
                 password: string;
+                email: string;
                 firstName: string | null;
                 lastName: string | null;
                 organizationName: string | null;
@@ -1549,7 +1554,6 @@ export declare class AdminService {
                 city: string | null;
                 country: string;
                 postalCode: string | null;
-                title: string | null;
                 refreshToken: string | null;
                 isEmailVerified: boolean;
                 isPhoneVerified: boolean;
@@ -1659,6 +1663,7 @@ export declare class AdminService {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 } | null;
             } & {
                 id: string;
@@ -1736,6 +1741,7 @@ export declare class AdminService {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
                 bids: {
                     id: string;
@@ -1829,6 +1835,7 @@ export declare class AdminService {
                         issuerName: string | null;
                         repoRate: number | null;
                         sector: string | null;
+                        prospectusUrl: string | null;
                     };
                 } & {
                     id: string;
@@ -1938,6 +1945,7 @@ export declare class AdminService {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;
@@ -2068,6 +2076,7 @@ export declare class AdminService {
                     issuerName: string | null;
                     repoRate: number | null;
                     sector: string | null;
+                    prospectusUrl: string | null;
                 };
             } & {
                 id: string;

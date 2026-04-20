@@ -246,6 +246,7 @@ __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Response data',
         type: 'object',
+        additionalProperties: true,
     }),
     __metadata("design:type", Object)
 ], SuccessResponseDto.prototype, "data", void 0);

@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BogController = void 0;
 const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
 const bog_service_1 = require("./bog.service");
 const at_guard_1 = require("../common/guards/at.guard");
 const roles_guard_1 = require("../common/guards/roles.guard");
@@ -61,6 +62,8 @@ let BogController = class BogController {
 exports.BogController = BogController;
 __decorate([
     (0, common_1.Post)('auctions/schedule'),
+    (0, swagger_1.ApiOperation)({ summary: 'Submit auction schedule to BoG', description: 'Submit the auction schedule to Bank of Ghana for approval' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Auction schedule submitted' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -69,6 +72,8 @@ __decorate([
 ], BogController.prototype, "submitAuctionSchedule", null);
 __decorate([
     (0, common_1.Post)('auctions/:auctionId/bids'),
+    (0, swagger_1.ApiOperation)({ summary: 'Submit omnibus bids to BoG', description: 'Submit aggregated PD bids to Bank of Ghana for an auction' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Bids submitted successfully' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('auctionId')),
     __metadata("design:type", Function),
@@ -77,6 +82,8 @@ __decorate([
 ], BogController.prototype, "submitBids", null);
 __decorate([
     (0, common_1.Get)('auctions/:auctionId/results'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get auction results from BoG', description: 'Retrieve auction results and allocations from Bank of Ghana' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Auction results' }),
     __param(0, (0, common_1.Param)('auctionId')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -84,6 +91,8 @@ __decorate([
 ], BogController.prototype, "getAuctionResults", null);
 __decorate([
     (0, common_1.Post)('settlement/instructions'),
+    (0, swagger_1.ApiOperation)({ summary: 'Submit settlement instructions', description: 'Submit CSD settlement instructions to Bank of Ghana' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Settlement instructions submitted' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -92,12 +101,16 @@ __decorate([
 ], BogController.prototype, "submitSettlementInstructions", null);
 __decorate([
     (0, common_1.Get)('market/data'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get BoG market data', description: 'Get current market data from Bank of Ghana' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Market data' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], BogController.prototype, "getMarketData", null);
 __decorate([
     (0, common_1.Post)('reports/weekly-position'),
+    (0, swagger_1.ApiOperation)({ summary: 'Submit weekly position statement', description: 'Submit weekly position statement to BoG as required by regulation' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Report submitted' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -106,6 +119,8 @@ __decorate([
 ], BogController.prototype, "submitWeeklyPositionStatement", null);
 __decorate([
     (0, common_1.Post)('reports/monthly-compliance'),
+    (0, swagger_1.ApiOperation)({ summary: 'Submit monthly compliance report', description: 'Submit monthly compliance report to BoG' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Report submitted' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -114,6 +129,8 @@ __decorate([
 ], BogController.prototype, "submitMonthlyComplianceReport", null);
 __decorate([
     (0, common_1.Post)('csd/sync'),
+    (0, swagger_1.ApiOperation)({ summary: 'Sync CSD registry', description: 'Synchronize the Central Securities Depository registry' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'CSD registry synced' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
@@ -121,6 +138,8 @@ __decorate([
 ], BogController.prototype, "syncCsdRegistry", null);
 __decorate([
     (0, common_1.Post)('investors/validate'),
+    (0, swagger_1.ApiOperation)({ summary: 'Validate investor with BoG', description: 'Validate an investor against BoG/CSD records' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Validation result' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -129,18 +148,24 @@ __decorate([
 ], BogController.prototype, "validateInvestor", null);
 __decorate([
     (0, common_1.Get)('status'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get BoG integration status', description: 'Check the status of the BoG integration connection' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Integration status' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], BogController.prototype, "getBogStatus", null);
 __decorate([
     (0, common_1.Post)('test-connection'),
+    (0, swagger_1.ApiOperation)({ summary: 'Test BoG connection', description: 'Test connectivity to Bank of Ghana systems' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Connection test result' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], BogController.prototype, "testConnection", null);
 exports.BogController = BogController = __decorate([
+    (0, swagger_1.ApiTags)('Bank of Ghana (BoG) Integration'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Controller)('bog'),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN),

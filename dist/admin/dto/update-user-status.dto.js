@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateUserStatusDto = void 0;
+const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 const client_1 = require("@prisma/client");
 class UpdateUserStatusDto {
@@ -18,10 +19,19 @@ class UpdateUserStatusDto {
 }
 exports.UpdateUserStatusDto = UpdateUserStatusDto;
 __decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'New user status',
+        example: 'ACTIVE',
+        enum: ['PENDING', 'ACTIVE', 'SUSPENDED', 'REJECTED'],
+    }),
     (0, class_validator_1.IsEnum)(client_1.UserStatus),
     __metadata("design:type", String)
 ], UpdateUserStatusDto.prototype, "status", void 0);
 __decorate([
+    (0, swagger_1.ApiPropertyOptional)({
+        description: 'Reason for status change (required for SUSPENDED/REJECTED)',
+        example: 'Account verified and approved by admin',
+    }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)

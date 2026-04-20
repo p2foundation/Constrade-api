@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminTradingController = exports.AdminTradingTestController = void 0;
 const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
 const at_guard_1 = require("../common/guards/at.guard");
 const roles_guard_1 = require("../common/guards/roles.guard");
 const ip_whitelist_guard_1 = require("../common/guards/ip-whitelist.guard");
@@ -31,11 +32,14 @@ let AdminTradingTestController = class AdminTradingTestController {
 exports.AdminTradingTestController = AdminTradingTestController;
 __decorate([
     (0, common_1.Get)('ping'),
+    (0, swagger_1.ApiOperation)({ summary: 'Ping test', description: 'Test admin trading controller routing' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], AdminTradingTestController.prototype, "getPing", null);
 exports.AdminTradingTestController = AdminTradingTestController = __decorate([
+    (0, swagger_1.ApiTags)('Admin Trading'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard, ip_whitelist_guard_1.IpWhitelistGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.SUPER_ADMIN, client_1.UserRole.ADMIN, client_1.UserRole.DEVELOPER),
     (0, common_1.Controller)('admin/trading-test')
@@ -84,12 +88,14 @@ let AdminTradingController = class AdminTradingController {
 exports.AdminTradingController = AdminTradingController;
 __decorate([
     (0, common_1.Get)('stats'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get trading statistics', description: 'Get trading statistics for admin dashboard' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], AdminTradingController.prototype, "getTradingStats", null);
 __decorate([
     (0, common_1.Get)('treasury-bills'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get treasury bills', description: 'Get treasury bills auctions list with filters' }),
     __param(0, (0, common_1.Query)('status')),
     __param(1, (0, common_1.Query)('search')),
     __param(2, (0, common_1.Query)('page')),
@@ -100,6 +106,7 @@ __decorate([
 ], AdminTradingController.prototype, "getTreasuryBills", null);
 __decorate([
     (0, common_1.Get)('government-bonds'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get government bonds', description: 'Get government bonds auctions list with filters' }),
     __param(0, (0, common_1.Query)('status')),
     __param(1, (0, common_1.Query)('search')),
     __param(2, (0, common_1.Query)('page')),
@@ -110,6 +117,7 @@ __decorate([
 ], AdminTradingController.prototype, "getGovernmentBonds", null);
 __decorate([
     (0, common_1.Get)('repos'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get repo agreements', description: 'Get repo agreements list with filters' }),
     __param(0, (0, common_1.Query)('status')),
     __param(1, (0, common_1.Query)('search')),
     __param(2, (0, common_1.Query)('page')),
@@ -120,6 +128,7 @@ __decorate([
 ], AdminTradingController.prototype, "getRepoAgreements", null);
 __decorate([
     (0, common_1.Get)('corporate-bonds'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get corporate bonds', description: 'Get corporate bond issues list with filters' }),
     __param(0, (0, common_1.Query)('status')),
     __param(1, (0, common_1.Query)('search')),
     __param(2, (0, common_1.Query)('page')),
@@ -131,6 +140,8 @@ __decorate([
 exports.AdminTradingController = AdminTradingController = __decorate([
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard, ip_whitelist_guard_1.IpWhitelistGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.SUPER_ADMIN, client_1.UserRole.ADMIN, client_1.UserRole.DEVELOPER, client_1.UserRole.ANALYST, client_1.UserRole.PRIMARY_DEALER),
+    (0, swagger_1.ApiTags)('Admin Trading'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Controller)('admin/trading'),
     __metadata("design:paramtypes", [trading_stats_service_1.TradingStatsService])
 ], AdminTradingController);

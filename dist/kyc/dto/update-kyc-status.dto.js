@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateKycStatusDto = exports.KycStatus = void 0;
+const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 var KycStatus;
 (function (KycStatus) {
@@ -24,10 +25,12 @@ class UpdateKycStatusDto {
 }
 exports.UpdateKycStatusDto = UpdateKycStatusDto;
 __decorate([
+    (0, swagger_1.ApiProperty)({ description: 'New KYC verification status', example: 'VERIFIED', enum: KycStatus }),
     (0, class_validator_1.IsEnum)(KycStatus),
     __metadata("design:type", String)
 ], UpdateKycStatusDto.prototype, "status", void 0);
 __decorate([
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Reason for rejection (required when status is REJECTED)', example: 'Ghana Card image is blurry and unreadable' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)

@@ -167,8 +167,9 @@ export declare class AdminKycController {
     update(userId: string, updateDto: UpdateUserKycDto, adminId: string): Promise<{
         id: string;
         createdAt: Date;
-        email: string;
+        title: string | null;
         password: string;
+        email: string;
         firstName: string | null;
         lastName: string | null;
         organizationName: string | null;
@@ -185,7 +186,6 @@ export declare class AdminKycController {
         city: string | null;
         country: string;
         postalCode: string | null;
-        title: string | null;
         refreshToken: string | null;
         isEmailVerified: boolean;
         isPhoneVerified: boolean;

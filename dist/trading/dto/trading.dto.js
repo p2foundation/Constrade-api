@@ -239,6 +239,7 @@ __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Security information',
         type: 'object',
+        additionalProperties: true,
     }),
     __metadata("design:type", Object)
 ], OrderDto.prototype, "security", void 0);
@@ -374,6 +375,7 @@ __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'Security information',
         type: 'object',
+        additionalProperties: true,
     }),
     __metadata("design:type", Object)
 ], TradeDto.prototype, "security", void 0);

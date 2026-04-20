@@ -29,6 +29,7 @@ export declare class AuctionService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -71,6 +72,7 @@ export declare class AuctionService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         bids: ({
             user: {
@@ -139,6 +141,7 @@ export declare class AuctionService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         bids: ({
             user: {
@@ -207,6 +210,7 @@ export declare class AuctionService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -249,6 +253,7 @@ export declare class AuctionService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -291,6 +296,7 @@ export declare class AuctionService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         bids: {
             id: string;
@@ -359,6 +365,7 @@ export declare class AuctionService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -421,6 +428,7 @@ export declare class AuctionService {
                 issuerName: string | null;
                 repoRate: number | null;
                 sector: string | null;
+                prospectusUrl: string | null;
             };
         } & {
             id: string;
@@ -510,6 +518,7 @@ export declare class AuctionService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
     } & {
         id: string;
@@ -552,6 +561,7 @@ export declare class AuctionService {
             issuerName: string | null;
             repoRate: number | null;
             sector: string | null;
+            prospectusUrl: string | null;
         };
         bids: {
             id: string;

@@ -24,6 +24,7 @@ export declare class SecuritiesService {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }>;
     getAllSecurities(): Promise<({
         _count: {
@@ -54,6 +55,7 @@ export declare class SecuritiesService {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     })[]>;
     getSecurityById(id: string): Promise<{
         holdings: ({
@@ -73,9 +75,9 @@ export declare class SecuritiesService {
             maturityDate: Date;
             couponRate: number | null;
             isMatured: boolean;
-            isRedeemed: boolean;
             purchaseDate: Date;
             nextCouponDate: Date | null;
+            isRedeemed: boolean;
         })[];
         auctions: ({
             bids: {
@@ -124,6 +126,7 @@ export declare class SecuritiesService {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }>;
     updateSecurity(id: string, updateSecurityDto: UpdateSecurityDto): Promise<{
         id: string;
@@ -143,6 +146,7 @@ export declare class SecuritiesService {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }>;
     deactivateSecurity(id: string): Promise<{
         id: string;
@@ -162,6 +166,7 @@ export declare class SecuritiesService {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }>;
     getSecuritiesByType(type: SecurityType): Promise<{
         id: string;
@@ -181,6 +186,7 @@ export declare class SecuritiesService {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }[]>;
     getTreasuryBills(): Promise<{
         id: string;
@@ -200,6 +206,7 @@ export declare class SecuritiesService {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }[]>;
     getTreasuryBonds(): Promise<{
         id: string;
@@ -219,6 +226,7 @@ export declare class SecuritiesService {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     }[]>;
     getMarketStats(): Promise<{
         totalSecurities: number;
@@ -260,6 +268,7 @@ export declare class SecuritiesService {
         issuerName: string | null;
         repoRate: number | null;
         sector: string | null;
+        prospectusUrl: string | null;
     })[]>;
     getSecurityPerformance(id: string): Promise<{
         securityId: string;

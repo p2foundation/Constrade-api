@@ -14,6 +14,7 @@ export declare class SecurityDto {
     couponRate?: number;
     faceValue: number;
     minDenomination: number;
+    prospectusUrl?: string;
     isActive: boolean;
 }
 export declare class AuctionDto {

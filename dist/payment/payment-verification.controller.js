@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaymentVerificationController = void 0;
 const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
 const payment_verification_service_1 = require("./payment-verification.service");
 const verify_payment_dto_1 = require("./dto/verify-payment.dto");
 const at_guard_1 = require("../common/guards/at.guard");
@@ -62,6 +63,9 @@ let PaymentVerificationController = class PaymentVerificationController {
 exports.PaymentVerificationController = PaymentVerificationController;
 __decorate([
     (0, common_1.Post)('evidence/upload'),
+    (0, swagger_1.ApiOperation)({ summary: 'Upload payment evidence', description: 'Upload receipt or bank statement as payment evidence' }),
+    (0, swagger_1.ApiResponse)({ status: 201, description: 'Evidence uploaded' }),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     __param(0, (0, get_current_user_id_decorator_1.GetCurrentUserId)()),
@@ -72,6 +76,9 @@ __decorate([
 ], PaymentVerificationController.prototype, "uploadPaymentEvidence", null);
 __decorate([
     (0, common_1.Post)('verify/manual'),
+    (0, swagger_1.ApiOperation)({ summary: 'Verify payment manually (Admin)', description: 'Manually verify a payment as the maker in maker-checker workflow' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Payment verified' }),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
@@ -83,6 +90,9 @@ __decorate([
 ], PaymentVerificationController.prototype, "verifyPaymentManually", null);
 __decorate([
     (0, common_1.Post)('verify/checker'),
+    (0, swagger_1.ApiOperation)({ summary: 'Checker approval (Admin)', description: 'Approve payment as checker in maker-checker workflow' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Payment approved by checker' }),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
@@ -95,6 +105,8 @@ __decorate([
 __decorate([
     (0, public_decorator_1.Public)(),
     (0, common_1.Post)('verify/automatic'),
+    (0, swagger_1.ApiOperation)({ summary: 'Automatic verification webhook', description: 'Webhook endpoint for automatic payment verification from payment providers' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Verification processed' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Body)('reference')),
     __param(1, (0, common_1.Body)('webhookData')),
@@ -106,6 +118,9 @@ __decorate([
 ], PaymentVerificationController.prototype, "verifyPaymentAutomatically", null);
 __decorate([
     (0, common_1.Post)('reject'),
+    (0, swagger_1.ApiOperation)({ summary: 'Reject payment (Admin)', description: 'Reject a payment with a reason' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Payment rejected' }),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
@@ -117,6 +132,9 @@ __decorate([
 ], PaymentVerificationController.prototype, "rejectPayment", null);
 __decorate([
     (0, common_1.Get)('pending'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get pending verifications (Admin)', description: 'Get all payments pending verification' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'List of pending verifications' }),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN),
     __param(0, (0, common_1.Query)()),
@@ -126,6 +144,9 @@ __decorate([
 ], PaymentVerificationController.prototype, "getPendingVerifications", null);
 __decorate([
     (0, common_1.Get)('details/:reference'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get verification details', description: 'Get verification details for a specific payment reference' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Verification details' }),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard),
     __param(0, (0, common_1.Param)('reference')),
     __metadata("design:type", Function),
@@ -133,6 +154,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], PaymentVerificationController.prototype, "getVerificationDetails", null);
 exports.PaymentVerificationController = PaymentVerificationController = __decorate([
+    (0, swagger_1.ApiTags)('Payment Verification'),
     (0, common_1.Controller)('payments/verification'),
     __metadata("design:paramtypes", [payment_verification_service_1.PaymentVerificationService])
 ], PaymentVerificationController);

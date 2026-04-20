@@ -260,6 +260,7 @@ __decorate([
     (0, swagger_1.ApiProperty)({
         description: 'User information',
         type: 'object',
+        additionalProperties: false,
     }),
     __metadata("design:type", Object)
 ], AuthResponseDto.prototype, "user", void 0);

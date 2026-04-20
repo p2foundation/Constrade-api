@@ -2,6 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { EmailService } from '../../email/email.service';
 import { GenerateContractDto, TransactionReportDto, ComplianceReportDto, ContractType } from './dto/contracts.dto';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const PDFDocument = require('pdfkit');
 
 @Injectable()
 export class ContractsService {
@@ -973,40 +975,196 @@ export class ContractsService {
   }
 
   private async generateContractPDF(contract: any): Promise<Buffer> {
-    // Mock PDF generation for demo - returns basic contract data as buffer
-    const contractData = JSON.stringify({
-      contractId: contract.id,
-      transactionId: contract.transactionId,
-      type: contract.contractType,
-      generatedAt: new Date().toISOString(),
-      data: contract.contractData
-    }, null, 2);
-    
-    return Buffer.from(contractData, 'utf-8');
+    return new Promise((resolve, reject) => {
+      try {
+        const doc = new PDFDocument({ size: 'A4', margin: 50 });
+        const chunks: Buffer[] = [];
+
+        doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+        doc.on('end', () => resolve(Buffer.concat(chunks)));
+        doc.on('error', reject);
+
+        const data = contract.contractData || {};
+        const contractType = contract.contractType || 'CONTRACT';
+        const now = new Date();
+
+        // Header - Orange gradient bar
+        doc.rect(0, 0, doc.page.width, 80).fill('#f97316');
+        doc.fontSize(22).fillColor('#ffffff').font('Helvetica-Bold')
+          .text('CONSTANT CAPITAL (GHANA) LIMITED', 50, 20);
+        doc.fontSize(10).fillColor('#fff7ed')
+          .text('Licensed Primary Dealer - Broker Dealer | Dealing Member Code: CCGH', 50, 48);
+
+        // Contract type title
+        const typeLabels: Record<string, string> = {
+          ALLOCATION_NOTICE: 'ALLOCATION NOTICE',
+          TRADE_CONFIRMATION: 'TRADE CONFIRMATION',
+          BID_CONFIRMATION: 'BID CONFIRMATION',
+        };
+        doc.moveDown(2);
+        doc.fontSize(16).fillColor('#1f2937').font('Helvetica-Bold')
+          .text(typeLabels[contractType] || contractType, { align: 'center' });
+
+        // Contract number & date
+        doc.moveDown(0.5);
+        doc.fontSize(10).fillColor('#6b7280').font('Helvetica')
+          .text(`Contract No: ${contract.id || 'N/A'}`, { align: 'center' });
+        doc.text(`Date: ${now.toLocaleDateString('en-GH', { year: 'numeric', month: 'long', day: 'numeric' })}`, { align: 'center' });
+
+        // Divider
+        doc.moveDown(1);
+        doc.moveTo(50, doc.y).lineTo(doc.page.width - 50, doc.y).stroke('#e5e7eb');
+        doc.moveDown(1);
+
+        // Client details
+        if (data.user || data.client) {
+          const user = data.user || data.client || {};
+          doc.fontSize(12).fillColor('#1f2937').font('Helvetica-Bold').text('Client Details');
+          doc.moveDown(0.3);
+          doc.fontSize(10).fillColor('#4b5563').font('Helvetica');
+          if (user.firstName || user.lastName) doc.text(`Name: ${user.firstName || ''} ${user.lastName || ''}`.trim());
+          if (user.email) doc.text(`Email: ${user.email}`);
+          if (user.accountType) doc.text(`Account Type: ${user.accountType}`);
+          doc.moveDown(1);
+        }
+
+        // Security details
+        doc.fontSize(12).fillColor('#1f2937').font('Helvetica-Bold').text('Security Details');
+        doc.moveDown(0.3);
+        doc.fontSize(10).fillColor('#4b5563').font('Helvetica');
+
+        const details: [string, any][] = [
+          ['Security', data.auction?.title || data.security?.name || data.securityName || 'N/A'],
+          ['Security Type', data.auction?.securityType || data.securityType || 'N/A'],
+          ['Face Value', data.amount || data.allocatedAmount ? `GHS ${Number(data.amount || data.allocatedAmount).toLocaleString()}` : 'N/A'],
+          ['Yield', data.allocatedYield || data.bid?.yield ? `${Number(data.allocatedYield || data.bid?.yield).toFixed(4)}%` : 'N/A'],
+          ['Settlement Date', data.auction?.settlementDate ? new Date(data.auction.settlementDate).toLocaleDateString('en-GH') : 'N/A'],
+          ['Maturity Date', data.auction?.maturityDate ? new Date(data.auction.maturityDate).toLocaleDateString('en-GH') : 'N/A'],
+        ];
+
+        const tableTop = doc.y;
+        details.forEach(([label, value], i) => {
+          const y = tableTop + i * 22;
+          const bgColor = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+          doc.rect(50, y, doc.page.width - 100, 20).fill(bgColor);
+          doc.fontSize(9).fillColor('#6b7280').font('Helvetica').text(label, 60, y + 5);
+          doc.fontSize(9).fillColor('#1f2937').font('Helvetica-Bold').text(String(value), 300, y + 5);
+        });
+
+        doc.y = tableTop + details.length * 22 + 15;
+
+        // Settlement Instructions
+        doc.moveDown(1);
+        doc.moveTo(50, doc.y).lineTo(doc.page.width - 50, doc.y).stroke('#e5e7eb');
+        doc.moveDown(1);
+
+        doc.fontSize(12).fillColor('#92400e').font('Helvetica-Bold').text('Settlement Instructions');
+        doc.moveDown(0.3);
+
+        // Yellow background box
+        const boxY = doc.y;
+        doc.rect(50, boxY, doc.page.width - 100, 110).fill('#fef3c7');
+        doc.rect(50, boxY, doc.page.width - 100, 110).stroke('#fde68a');
+
+        doc.fontSize(9).fillColor('#92400e').font('Helvetica');
+        doc.text('Bank: Zenith Bank Ghana', 65, boxY + 10);
+        doc.text('SWIFT Code: ZEBLGHAC', 65, boxY + 24);
+        doc.text('Account Name: Constant Capital - Collection Account Tbills', 65, boxY + 38);
+        doc.text('Account Number: 6010109500', 65, boxY + 52);
+        doc.text('Branch: Head Office', 65, boxY + 66);
+        doc.fontSize(9).font('Helvetica-Bold');
+        doc.text('Settlement Deadline: Monday 10:00 AM', 65, boxY + 84);
+        doc.text('Proof of Payment: trading@constantcap.com.gh', 65, boxY + 96);
+
+        doc.y = boxY + 125;
+
+        // Footer
+        const footerY = doc.page.height - 80;
+        doc.moveTo(50, footerY).lineTo(doc.page.width - 50, footerY).stroke('#e5e7eb');
+        doc.fontSize(8).fillColor('#9ca3af').font('Helvetica');
+        doc.text('Constant Capital (Ghana) Limited | #6 Tanbu Link, East Legon, PMB 171, KIA, Accra, Ghana', 50, footerY + 10, { align: 'center' });
+        doc.text('Tel: +233 302 500386 / 0244836183 / 0500793944 | Email: trading@constantcap.com.gh', 50, footerY + 22, { align: 'center' });
+        doc.text('This is a computer-generated document and does not require a signature.', 50, footerY + 38, { align: 'center' });
+
+        doc.end();
+      } catch (error) {
+        reject(error);
+      }
+    });
   }
 
   private async generateTransactionReportPDF(reportData: any): Promise<Buffer> {
-    // Mock PDF generation for demo - returns report data as buffer
-    const reportContent = JSON.stringify({
-      title: 'Transaction Report',
-      period: reportData.period,
-      summary: reportData.summary,
-      generatedAt: new Date().toISOString()
-    }, null, 2);
-    
-    return Buffer.from(reportContent, 'utf-8');
+    return new Promise((resolve, reject) => {
+      try {
+        const doc = new PDFDocument({ size: 'A4', margin: 50 });
+        const chunks: Buffer[] = [];
+        doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+        doc.on('end', () => resolve(Buffer.concat(chunks)));
+        doc.on('error', reject);
+
+        doc.rect(0, 0, doc.page.width, 60).fill('#f97316');
+        doc.fontSize(18).fillColor('#ffffff').font('Helvetica-Bold')
+          .text('TRANSACTION REPORT', 50, 18);
+        doc.fontSize(10).fillColor('#fff7ed')
+          .text(`Period: ${reportData.period || 'N/A'}`, 50, 40);
+
+        doc.moveDown(3);
+        doc.fontSize(10).fillColor('#4b5563').font('Helvetica');
+        if (reportData.summary) {
+          Object.entries(reportData.summary).forEach(([key, value]) => {
+            doc.text(`${key}: ${value}`);
+          });
+        }
+        doc.moveDown(1);
+        doc.fontSize(8).fillColor('#9ca3af')
+          .text(`Generated: ${new Date().toISOString()}`, { align: 'center' });
+
+        doc.end();
+      } catch (error) {
+        reject(error);
+      }
+    });
   }
 
   private async generateComplianceReportPDF(complianceData: any): Promise<Buffer> {
-    // Mock PDF generation for demo - returns compliance data as buffer
-    const complianceContent = JSON.stringify({
-      title: 'Compliance Report',
-      period: complianceData.period,
-      summary: complianceData.summary,
-      riskBreakdown: complianceData.riskBreakdown,
-      generatedAt: new Date().toISOString()
-    }, null, 2);
-    
-    return Buffer.from(complianceContent, 'utf-8');
+    return new Promise((resolve, reject) => {
+      try {
+        const doc = new PDFDocument({ size: 'A4', margin: 50 });
+        const chunks: Buffer[] = [];
+        doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+        doc.on('end', () => resolve(Buffer.concat(chunks)));
+        doc.on('error', reject);
+
+        doc.rect(0, 0, doc.page.width, 60).fill('#1e40af');
+        doc.fontSize(18).fillColor('#ffffff').font('Helvetica-Bold')
+          .text('COMPLIANCE REPORT', 50, 18);
+        doc.fontSize(10).fillColor('#dbeafe')
+          .text(`Period: ${complianceData.period || 'N/A'}`, 50, 40);
+
+        doc.moveDown(3);
+        doc.fontSize(10).fillColor('#4b5563').font('Helvetica');
+        if (complianceData.summary) {
+          Object.entries(complianceData.summary).forEach(([key, value]) => {
+            doc.text(`${key}: ${value}`);
+          });
+        }
+        if (complianceData.riskBreakdown) {
+          doc.moveDown(1);
+          doc.fontSize(12).fillColor('#1f2937').font('Helvetica-Bold').text('Risk Breakdown');
+          doc.moveDown(0.3);
+          doc.fontSize(10).fillColor('#4b5563').font('Helvetica');
+          Object.entries(complianceData.riskBreakdown).forEach(([key, value]) => {
+            doc.text(`${key}: ${value}`);
+          });
+        }
+        doc.moveDown(1);
+        doc.fontSize(8).fillColor('#9ca3af')
+          .text(`Generated: ${new Date().toISOString()}`, { align: 'center' });
+
+        doc.end();
+      } catch (error) {
+        reject(error);
+      }
+    });
   }
 }

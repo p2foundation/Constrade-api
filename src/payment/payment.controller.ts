@@ -12,6 +12,7 @@ import {
   Headers,
   ForbiddenException,
 } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { PaymentService } from './payment.service';
 import { PaymentVerificationService } from './payment-verification.service';
 import { CreatePaymentDto } from './dto/create-payment.dto';
@@ -22,6 +23,8 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { UserRole } from '@prisma/client';
 import { Public } from '../common/decorators/public.decorator';
 
+@ApiTags('Payments')
+@ApiBearerAuth()
 @Controller('payments')
 @UseGuards(JwtAuthGuard)
 export class PaymentController {
@@ -31,6 +34,8 @@ export class PaymentController {
   ) {}
 
   @Post('initiate')
+  @ApiOperation({ summary: 'Initiate payment', description: 'Initiate a new payment via mobile money or bank transfer' })
+  @ApiResponse({ status: 201, description: 'Payment initiated successfully' })
   @HttpCode(HttpStatus.CREATED)
   initiatePayment(
     @Body() createPaymentDto: CreatePaymentDto,
@@ -40,11 +45,15 @@ export class PaymentController {
   }
 
   @Get('methods')
+  @ApiOperation({ summary: 'Get payment methods', description: 'Get available payment methods (Mobile Money, Bank Transfer)' })
+  @ApiResponse({ status: 200, description: 'List of available payment methods' })
   getPaymentMethods() {
     return this.paymentService.getPaymentMethods();
   }
 
   @Get('transactions')
+  @ApiOperation({ summary: 'Get user transactions', description: 'Get payment transactions for the authenticated user' })
+  @ApiResponse({ status: 200, description: 'List of user transactions' })
   getUserTransactions(
     @GetCurrentUserId() userId: string,
     @Query('status') status?: string,
@@ -53,11 +62,16 @@ export class PaymentController {
   }
 
   @Get('transaction/:reference')
+  @ApiOperation({ summary: 'Get transaction by reference', description: 'Get a specific transaction by its reference number' })
+  @ApiResponse({ status: 200, description: 'Transaction details' })
+  @ApiResponse({ status: 404, description: 'Transaction not found' })
   getTransactionByReference(@Param('reference') reference: string) {
     return this.paymentService.getTransactionByReference(reference);
   }
 
   @Post('transaction/:transactionId/refund')
+  @ApiOperation({ summary: 'Process refund (Admin)', description: 'Process a refund for a completed transaction' })
+  @ApiResponse({ status: 200, description: 'Refund processed successfully' })
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
@@ -69,6 +83,8 @@ export class PaymentController {
   }
 
   @Post('reconcile')
+  @ApiOperation({ summary: 'Reconcile payments (Admin)', description: 'Trigger payment reconciliation process' })
+  @ApiResponse({ status: 200, description: 'Reconciliation completed' })
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
@@ -77,6 +93,8 @@ export class PaymentController {
   }
 
   @Get('statistics')
+  @ApiOperation({ summary: 'Get payment statistics (Admin)', description: 'Get payment volume and status statistics' })
+  @ApiResponse({ status: 200, description: 'Payment statistics' })
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   getPaymentStatistics() {
@@ -86,6 +104,8 @@ export class PaymentController {
   // Webhook endpoints (public) - route to verification service for automatic verification
   @Public()
   @Post('webhook/mobile-money')
+  @ApiOperation({ summary: 'Mobile money webhook', description: 'Webhook endpoint for mobile money payment gateway callbacks' })
+  @ApiResponse({ status: 200, description: 'Webhook received' })
   @HttpCode(HttpStatus.OK)
   async handleMobileMoneyWebhook(
     @Body() webhookData: any,
@@ -115,6 +135,8 @@ export class PaymentController {
 
   @Public()
   @Post('webhook/bank-transfer')
+  @ApiOperation({ summary: 'Bank transfer webhook', description: 'Webhook endpoint for bank transfer payment gateway callbacks' })
+  @ApiResponse({ status: 200, description: 'Webhook received' })
   @HttpCode(HttpStatus.OK)
   async handleBankTransferWebhook(
     @Body() webhookData: any,
@@ -144,6 +166,8 @@ export class PaymentController {
 
   // Admin endpoints for payment confirmation
   @Post('confirm/:reference')
+  @ApiOperation({ summary: 'Confirm payment (Admin)', description: 'Manually confirm a pending payment' })
+  @ApiResponse({ status: 200, description: 'Payment confirmed' })
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)
@@ -155,6 +179,8 @@ export class PaymentController {
   }
 
   @Post('fail/:reference')
+  @ApiOperation({ summary: 'Fail payment (Admin)', description: 'Mark a payment as failed with a reason' })
+  @ApiResponse({ status: 200, description: 'Payment marked as failed' })
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPER_ADMIN)
   @HttpCode(HttpStatus.OK)

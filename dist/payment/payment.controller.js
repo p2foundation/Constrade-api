@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaymentController = void 0;
 const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
 const payment_service_1 = require("./payment.service");
 const payment_verification_service_1 = require("./payment-verification.service");
 const create_payment_dto_1 = require("./dto/create-payment.dto");
@@ -102,6 +103,8 @@ let PaymentController = class PaymentController {
 exports.PaymentController = PaymentController;
 __decorate([
     (0, common_1.Post)('initiate'),
+    (0, swagger_1.ApiOperation)({ summary: 'Initiate payment', description: 'Initiate a new payment via mobile money or bank transfer' }),
+    (0, swagger_1.ApiResponse)({ status: 201, description: 'Payment initiated successfully' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, get_current_user_id_decorator_1.GetCurrentUserId)()),
@@ -111,12 +114,16 @@ __decorate([
 ], PaymentController.prototype, "initiatePayment", null);
 __decorate([
     (0, common_1.Get)('methods'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get payment methods', description: 'Get available payment methods (Mobile Money, Bank Transfer)' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'List of available payment methods' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], PaymentController.prototype, "getPaymentMethods", null);
 __decorate([
     (0, common_1.Get)('transactions'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get user transactions', description: 'Get payment transactions for the authenticated user' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'List of user transactions' }),
     __param(0, (0, get_current_user_id_decorator_1.GetCurrentUserId)()),
     __param(1, (0, common_1.Query)('status')),
     __metadata("design:type", Function),
@@ -125,6 +132,9 @@ __decorate([
 ], PaymentController.prototype, "getUserTransactions", null);
 __decorate([
     (0, common_1.Get)('transaction/:reference'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get transaction by reference', description: 'Get a specific transaction by its reference number' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Transaction details' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Transaction not found' }),
     __param(0, (0, common_1.Param)('reference')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -132,6 +142,8 @@ __decorate([
 ], PaymentController.prototype, "getTransactionByReference", null);
 __decorate([
     (0, common_1.Post)('transaction/:transactionId/refund'),
+    (0, swagger_1.ApiOperation)({ summary: 'Process refund (Admin)', description: 'Process a refund for a completed transaction' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Refund processed successfully' }),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
@@ -143,6 +155,8 @@ __decorate([
 ], PaymentController.prototype, "processRefund", null);
 __decorate([
     (0, common_1.Post)('reconcile'),
+    (0, swagger_1.ApiOperation)({ summary: 'Reconcile payments (Admin)', description: 'Trigger payment reconciliation process' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Reconciliation completed' }),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
@@ -152,6 +166,8 @@ __decorate([
 ], PaymentController.prototype, "reconcilePayments", null);
 __decorate([
     (0, common_1.Get)('statistics'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get payment statistics (Admin)', description: 'Get payment volume and status statistics' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Payment statistics' }),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN),
     __metadata("design:type", Function),
@@ -161,6 +177,8 @@ __decorate([
 __decorate([
     (0, public_decorator_1.Public)(),
     (0, common_1.Post)('webhook/mobile-money'),
+    (0, swagger_1.ApiOperation)({ summary: 'Mobile money webhook', description: 'Webhook endpoint for mobile money payment gateway callbacks' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Webhook received' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Headers)('x-webhook-secret')),
@@ -171,6 +189,8 @@ __decorate([
 __decorate([
     (0, public_decorator_1.Public)(),
     (0, common_1.Post)('webhook/bank-transfer'),
+    (0, swagger_1.ApiOperation)({ summary: 'Bank transfer webhook', description: 'Webhook endpoint for bank transfer payment gateway callbacks' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Webhook received' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Headers)('x-webhook-secret')),
@@ -180,6 +200,8 @@ __decorate([
 ], PaymentController.prototype, "handleBankTransferWebhook", null);
 __decorate([
     (0, common_1.Post)('confirm/:reference'),
+    (0, swagger_1.ApiOperation)({ summary: 'Confirm payment (Admin)', description: 'Manually confirm a pending payment' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Payment confirmed' }),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
@@ -191,6 +213,8 @@ __decorate([
 ], PaymentController.prototype, "confirmPayment", null);
 __decorate([
     (0, common_1.Post)('fail/:reference'),
+    (0, swagger_1.ApiOperation)({ summary: 'Fail payment (Admin)', description: 'Mark a payment as failed with a reason' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Payment marked as failed' }),
     (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
@@ -201,6 +225,8 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], PaymentController.prototype, "failPayment", null);
 exports.PaymentController = PaymentController = __decorate([
+    (0, swagger_1.ApiTags)('Payments'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Controller)('payments'),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard),
     __metadata("design:paramtypes", [payment_service_1.PaymentService,

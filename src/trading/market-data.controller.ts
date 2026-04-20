@@ -1,25 +1,21 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { MarketDataService } from './market-data.service';
 
+@ApiTags('Market Data')
 @Controller('market-data')
 export class MarketDataController {
   constructor(private readonly marketDataService: MarketDataService) {}
 
-  /**
-   * Get current price for a security
-   * GET /api/v1/market-data/:securityId/price
-   */
   @Get(':securityId/price')
+  @ApiOperation({ summary: 'Get current price', description: 'Get the current price for a security' })
   async getCurrentPrice(@Param('securityId') securityId: string) {
     const price = await this.marketDataService.getCurrentPrice(securityId);
     return { securityId, price, timestamp: new Date() };
   }
 
-  /**
-   * Get market data for a security
-   * GET /api/v1/market-data/:securityId?date=2025-01-15
-   */
   @Get(':securityId')
+  @ApiOperation({ summary: 'Get market data', description: 'Get market data for a security on a specific date' })
   async getMarketData(
     @Param('securityId') securityId: string,
     @Query('date') date?: string,
@@ -28,11 +24,8 @@ export class MarketDataController {
     return this.marketDataService.getMarketData(securityId, targetDate);
   }
 
-  /**
-   * Get historical market data
-   * GET /api/v1/market-data/:securityId/history?from=2025-01-01&to=2025-01-31
-   */
   @Get(':securityId/history')
+  @ApiOperation({ summary: 'Get historical data', description: 'Get historical market data for a date range' })
   async getHistoricalData(
     @Param('securityId') securityId: string,
     @Query('from') from: string,
@@ -43,20 +36,14 @@ export class MarketDataController {
     return this.marketDataService.getHistoricalData(securityId, fromDate, toDate);
   }
 
-  /**
-   * Get orderbook for a security
-   * GET /api/v1/market-data/:securityId/orderbook
-   */
   @Get(':securityId/orderbook')
+  @ApiOperation({ summary: 'Get order book', description: 'Get the current order book (bids/asks) for a security' })
   async getOrderBook(@Param('securityId') securityId: string) {
     return this.marketDataService.getOrderBook(securityId);
   }
 
-  /**
-   * Get recent trades for a security
-   * GET /api/v1/market-data/:securityId/trades?limit=20
-   */
   @Get(':securityId/trades')
+  @ApiOperation({ summary: 'Get recent trades', description: 'Get recent trades for a security' })
   async getRecentTrades(
     @Param('securityId') securityId: string,
     @Query('limit') limit?: string,
@@ -65,11 +52,8 @@ export class MarketDataController {
     return this.marketDataService.getRecentTrades(securityId, limitNum);
   }
 
-  /**
-   * Get price history for charts
-   * GET /api/v1/market-data/:securityId/price-history?days=30
-   */
   @Get(':securityId/price-history')
+  @ApiOperation({ summary: 'Get price history', description: 'Get price history for charts over a number of days' })
   async getPriceHistory(
     @Param('securityId') securityId: string,
     @Query('days') days?: string,
@@ -78,30 +62,21 @@ export class MarketDataController {
     return this.marketDataService.getPriceHistory(securityId, daysNum);
   }
 
-  /**
-   * Get yield curve
-   * GET /api/v1/market-data/yield-curve
-   */
   @Get('yield-curve')
+  @ApiOperation({ summary: 'Get yield curve', description: 'Get the current government securities yield curve' })
   async getYieldCurve() {
     return this.marketDataService.getYieldCurve();
   }
 
-  /**
-   * Get market statistics
-   * GET /api/v1/market-data/statistics?date=2025-01-15
-   */
   @Get('statistics')
+  @ApiOperation({ summary: 'Get market statistics', description: 'Get overall market statistics for a date' })
   async getMarketStatistics(@Query('date') date?: string) {
     const targetDate = date ? new Date(date) : undefined;
     return this.marketDataService.getMarketStatistics(targetDate);
   }
 
-  /**
-   * Calculate VWAP for a security
-   * GET /api/v1/market-data/:securityId/vwap?date=2025-01-15
-   */
   @Get(':securityId/vwap')
+  @ApiOperation({ summary: 'Calculate VWAP', description: 'Calculate Volume Weighted Average Price for a security' })
   async calculateVWAP(
     @Param('securityId') securityId: string,
     @Query('date') date?: string,
@@ -111,11 +86,8 @@ export class MarketDataController {
     return { securityId, vwap, date: targetDate || new Date() };
   }
 
-  /**
-   * Calculate YTM for a security
-   * GET /api/v1/market-data/:securityId/ytm
-   */
   @Get(':securityId/ytm')
+  @ApiOperation({ summary: 'Calculate YTM', description: 'Calculate Yield to Maturity for a bond security' })
   async calculateYTM(@Param('securityId') securityId: string) {
     const ytm = await this.marketDataService.calculateYTM(securityId);
     return { securityId, ytm };

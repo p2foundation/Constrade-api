@@ -28,4 +28,14 @@ export declare class EmailService {
     sendMaturityReminderEmail(email: string, firstName: string, securityName: string, maturityAmount: number, maturityDate: Date, userId?: string): Promise<boolean>;
     sendAllocationNoticeEmail(email: string, firstName: string, securityName: string, allocatedAmount: number, allocatedYield: number, settlementDate: Date, contractId: string, userId?: string): Promise<boolean>;
     sendTradeConfirmationEmail(email: string, firstName: string, securityName: string, quantity: number, price: number, amount: number, tradeNumber: string, side: 'BUY' | 'SELL', contractId: string, userId?: string): Promise<boolean>;
+    sendContractNoteWithSettlement(email: string, firstName: string, contractNote: {
+        contractNumber: string;
+        securityName: string;
+        securityCode: string;
+        amount: number;
+        yield: number;
+        settlementDate: Date;
+        maturityDate: Date;
+        contractId: string;
+    }, userId?: string): Promise<boolean>;
 }

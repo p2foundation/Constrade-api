@@ -18,6 +18,7 @@ import { UpdateSecurityDto } from './dto/update-security.dto';
 import { JwtAuthGuard } from '../common/guards/at.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { Public } from '../common/decorators/public.decorator';
 import { UserRole, SecurityType } from '@prisma/client';
 import {
   SecurityDto,
@@ -87,6 +88,7 @@ export class SecuritiesController {
     return this.securitiesService.createSampleSecurities();
   }
 
+  @Public()
   @Get()
   @ApiOperation({
     summary: 'Get all securities',
@@ -96,10 +98,6 @@ export class SecuritiesController {
     status: 200,
     description: 'Securities retrieved successfully',
     type: SecurityListResponseDto,
-  })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Authentication required',
   })
   @ApiQuery({ name: 'type', required: false, description: 'Filter by security type' })
   @ApiQuery({ name: 'isActive', required: false, description: 'Filter by active status' })
@@ -114,6 +112,7 @@ export class SecuritiesController {
     return this.securitiesService.getAllSecurities();
   }
 
+  @Public()
   @Get('stats')
   @ApiOperation({
     summary: 'Get market statistics',
@@ -124,14 +123,11 @@ export class SecuritiesController {
     description: 'Market statistics retrieved successfully',
     type: MarketSummaryDto,
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Authentication required',
-  })
   getMarketStats() {
     return this.securitiesService.getMarketStats();
   }
 
+  @Public()
   @Get('yield-curve')
   @ApiOperation({
     summary: 'Get yield curve data',
@@ -142,14 +138,11 @@ export class SecuritiesController {
     description: 'Yield curve data retrieved successfully',
     type: 'object',
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Authentication required',
-  })
   getYieldCurve() {
     return this.securitiesService.getYieldCurve();
   }
 
+  @Public()
   @Get('treasury-bills')
   @ApiOperation({
     summary: 'Get treasury bills',
@@ -160,14 +153,11 @@ export class SecuritiesController {
     description: 'Treasury bills retrieved successfully',
     type: [SecurityDto],
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Authentication required',
-  })
   getTreasuryBills() {
     return this.securitiesService.getTreasuryBills();
   }
 
+  @Public()
   @Get('treasury-bonds')
   @ApiOperation({
     summary: 'Get treasury bonds',
@@ -178,14 +168,11 @@ export class SecuritiesController {
     description: 'Treasury bonds retrieved successfully',
     type: [SecurityDto],
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Authentication required',
-  })
   getTreasuryBonds() {
     return this.securitiesService.getTreasuryBonds();
   }
 
+  @Public()
   @Get('search')
   @ApiOperation({
     summary: 'Search securities',
@@ -196,15 +183,12 @@ export class SecuritiesController {
     description: 'Search results retrieved successfully',
     type: [SecurityDto],
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Authentication required',
-  })
   @ApiQuery({ name: 'q', required: true, description: 'Search query' })
   search(@Query('q') query: string) {
     return this.securitiesService.searchSecurities(query);
   }
 
+  @Public()
   @Get('type/:type')
   @ApiOperation({
     summary: 'Get securities by type',
@@ -215,15 +199,12 @@ export class SecuritiesController {
     description: 'Securities retrieved successfully',
     type: [SecurityDto],
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Authentication required',
-  })
   @ApiParam({ name: 'type', description: 'Security type', enum: ['TREASURY_BILL', 'TREASURY_BOND', 'FIXED_RATE_BOND', 'FLOATING_RATE_NOTE'] })
   getByType(@Param('type') type: SecurityType) {
     return this.securitiesService.getSecuritiesByType(type);
   }
 
+  @Public()
   @Get(':id')
   @ApiOperation({
     summary: 'Get security by ID',
@@ -235,10 +216,6 @@ export class SecuritiesController {
     type: SecurityDto,
   })
   @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Authentication required',
-  })
-  @ApiResponse({
     status: 404,
     description: 'Security not found',
   })
@@ -247,6 +224,7 @@ export class SecuritiesController {
     return this.securitiesService.getSecurityById(id);
   }
 
+  @Public()
   @Get(':id/performance')
   @ApiOperation({
     summary: 'Get security performance',
@@ -256,10 +234,6 @@ export class SecuritiesController {
     status: 200,
     description: 'Security performance retrieved successfully',
     type: 'object',
-  })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Authentication required',
   })
   @ApiResponse({
     status: 404,

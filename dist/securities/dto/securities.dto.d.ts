@@ -8,6 +8,8 @@ export declare class SecurityDto {
     couponRate?: number;
     faceValue: number;
     minDenomination: number;
+    sector?: string;
+    prospectusUrl?: string;
     isActive: boolean;
     isTradable: boolean;
     currentPrice: number;

@@ -173,8 +173,8 @@ export declare class UserActivityService implements OnModuleInit {
         metrics: {
             id: string;
             createdAt: Date;
-            updatedAt: Date;
             date: Date;
+            updatedAt: Date;
             newUsers: number;
             totalLogins: number;
             uniqueUsers: number;

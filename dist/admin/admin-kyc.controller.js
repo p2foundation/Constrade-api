@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminKycController = void 0;
 const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
 const admin_kyc_service_1 = require("./admin-kyc.service");
 const update_user_kyc_dto_1 = require("./dto/update-user-kyc.dto");
 const at_guard_1 = require("../common/guards/at.guard");
@@ -70,6 +71,8 @@ let AdminKycController = class AdminKycController {
 exports.AdminKycController = AdminKycController;
 __decorate([
     (0, common_1.Get)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Get all KYC applications', description: 'Get all KYC applications with optional filters' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'List of KYC applications' }),
     __param(0, (0, common_1.Query)('status')),
     __param(1, (0, common_1.Query)('accountType')),
     __param(2, (0, common_1.Query)('from')),
@@ -82,6 +85,8 @@ __decorate([
 ], AdminKycController.prototype, "getAll", null);
 __decorate([
     (0, common_1.Get)('pending'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get pending KYC applications', description: 'Get KYC applications awaiting review' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'List of pending KYC applications' }),
     __param(0, (0, common_1.Query)('accountType')),
     __param(1, (0, common_1.Query)('page')),
     __param(2, (0, common_1.Query)('limit')),
@@ -91,6 +96,8 @@ __decorate([
 ], AdminKycController.prototype, "getPending", null);
 __decorate([
     (0, common_1.Get)(':userId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get KYC application by user ID', description: 'Get detailed KYC application for a specific user' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'KYC application details' }),
     __param(0, (0, common_1.Param)('userId')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -98,6 +105,8 @@ __decorate([
 ], AdminKycController.prototype, "getById", null);
 __decorate([
     (0, common_1.Patch)(':userId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Update user KYC information', description: 'Update KYC data for a specific user' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'KYC information updated' }),
     __param(0, (0, common_1.Param)('userId')),
     __param(1, (0, common_1.Body)()),
     __param(2, (0, get_current_user_id_decorator_1.GetCurrentUserId)()),
@@ -107,6 +116,8 @@ __decorate([
 ], AdminKycController.prototype, "update", null);
 __decorate([
     (0, common_1.Post)(':userId/approve'),
+    (0, swagger_1.ApiOperation)({ summary: 'Approve KYC', description: 'Approve a user KYC application' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'KYC approved' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('userId')),
     __param(1, (0, common_1.Body)('notes')),
@@ -117,6 +128,8 @@ __decorate([
 ], AdminKycController.prototype, "approve", null);
 __decorate([
     (0, common_1.Post)(':userId/reject'),
+    (0, swagger_1.ApiOperation)({ summary: 'Reject KYC', description: 'Reject a user KYC application with notes' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'KYC rejected' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('userId')),
     __param(1, (0, common_1.Body)('notes')),
@@ -127,6 +140,8 @@ __decorate([
 ], AdminKycController.prototype, "reject", null);
 __decorate([
     (0, common_1.Post)(':userId/request-info'),
+    (0, swagger_1.ApiOperation)({ summary: 'Request more information', description: 'Request additional information from the user for KYC' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Information request sent' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('userId')),
     __param(1, (0, common_1.Body)('notes')),
@@ -137,6 +152,8 @@ __decorate([
 ], AdminKycController.prototype, "requestInfo", null);
 __decorate([
     (0, common_1.Post)(':userId/create-csd-account'),
+    (0, swagger_1.ApiOperation)({ summary: 'Create CSD account', description: 'Create a CSD account for an approved user' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'CSD account created' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('userId')),
     __param(1, (0, get_current_user_id_decorator_1.GetCurrentUserId)()),
@@ -146,6 +163,8 @@ __decorate([
 ], AdminKycController.prototype, "createCsdAccount", null);
 __decorate([
     (0, common_1.Post)(':userId/request-csd-creation'),
+    (0, swagger_1.ApiOperation)({ summary: 'Request CSD account creation', description: 'Request CSD account creation (sets status to PENDING_CREATION)' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'CSD creation requested' }),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('userId')),
     __param(1, (0, get_current_user_id_decorator_1.GetCurrentUserId)()),
@@ -154,6 +173,8 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], AdminKycController.prototype, "requestCsdCreation", null);
 exports.AdminKycController = AdminKycController = __decorate([
+    (0, swagger_1.ApiTags)('Admin KYC'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Controller)('admin/kyc'),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard, ip_whitelist_guard_1.IpWhitelistGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN, client_1.UserRole.COMPLIANCE_OFFICER),

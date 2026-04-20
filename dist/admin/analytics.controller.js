@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminAnalyticsController = void 0;
 const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
 const admin_service_1 = require("./admin.service");
 const at_guard_1 = require("../common/guards/at.guard");
 const roles_guard_1 = require("../common/guards/roles.guard");
@@ -41,6 +42,7 @@ let AdminAnalyticsController = class AdminAnalyticsController {
 exports.AdminAnalyticsController = AdminAnalyticsController;
 __decorate([
     (0, common_1.Get)('dashboard'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get dashboard metrics', description: 'Get analytics dashboard metrics for a given period' }),
     __param(0, (0, common_1.Query)('period')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -48,6 +50,7 @@ __decorate([
 ], AdminAnalyticsController.prototype, "getDashboard", null);
 __decorate([
     (0, common_1.Get)('users'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get user metrics', description: 'Get user registration and activity metrics' }),
     __param(0, (0, common_1.Query)('period')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -55,6 +58,7 @@ __decorate([
 ], AdminAnalyticsController.prototype, "getUserMetrics", null);
 __decorate([
     (0, common_1.Get)('auction-volume'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get auction volume trend', description: 'Get auction volume trend data over time' }),
     __param(0, (0, common_1.Query)('period')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -62,12 +66,15 @@ __decorate([
 ], AdminAnalyticsController.prototype, "getAuctionVolume", null);
 __decorate([
     (0, common_1.Get)('auctions/:auctionId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get auction metrics', description: 'Get detailed metrics for a specific auction' }),
     __param(0, (0, common_1.Param)('auctionId')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], AdminAnalyticsController.prototype, "getAuctionMetrics", null);
 exports.AdminAnalyticsController = AdminAnalyticsController = __decorate([
+    (0, swagger_1.ApiTags)('Admin Analytics'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(at_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard, ip_whitelist_guard_1.IpWhitelistGuard),
     (0, roles_decorator_1.Roles)(client_1.UserRole.SUPER_ADMIN, client_1.UserRole.ADMIN, client_1.UserRole.DEVELOPER, client_1.UserRole.ANALYST, client_1.UserRole.PRIMARY_DEALER, client_1.UserRole.COMPLIANCE_OFFICER),
     (0, common_1.Controller)('admin/analytics'),

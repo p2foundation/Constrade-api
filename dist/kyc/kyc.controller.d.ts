@@ -29,6 +29,58 @@ export declare class KycController {
         reviewedBy: string | null;
         reviewedAt: Date | null;
     }[]>;
+    getKycData(userId: string): Promise<{
+        dateOfBirth: string | null;
+        kycSubmittedAt: string | null;
+        annualIncome: string | null;
+        accountName: string;
+        accountType: string;
+        region: string;
+        passportNumber: string;
+        employerAddress: string;
+        employmentSector: string;
+        csdAccountType: string;
+        nomineeName: string;
+        nomineeRelationship: string;
+        beneficiaryDeclaration: boolean;
+        title: string | null;
+        email: string;
+        firstName: string | null;
+        lastName: string | null;
+        jobTitle: string | null;
+        phone: string | null;
+        ghanaCardNumber: string | null;
+        tinNumber: string | null;
+        address: string | null;
+        city: string | null;
+        postalCode: string | null;
+        isKycVerified: boolean;
+        csdAccountNumber: string | null;
+        bankAccountNumber: string | null;
+        bankBranch: string | null;
+        bankName: string | null;
+        employerName: string | null;
+        employmentStatus: string | null;
+        investmentObjective: string | null;
+        kycStatus: string;
+        maritalStatus: string | null;
+        mothersMaidenName: string | null;
+        nationality: string;
+        occupation: string | null;
+        placeOfBirth: string | null;
+        residentialStatus: string | null;
+        riskTolerance: string | null;
+        sourceOfFunds: string | null;
+        totalMonthlyIncome: string | null;
+        kycDocuments: {
+            id: string;
+            createdAt: Date;
+            status: string;
+            documentType: string;
+            documentUrl: string;
+            rejectionReason: string | null;
+        }[];
+    }>;
     getDocument(id: string, userId: string): Promise<{
         user: {
             id: string;

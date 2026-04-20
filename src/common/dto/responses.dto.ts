@@ -179,6 +179,7 @@ export class SuccessResponseDto<T = any> {
   @ApiProperty({
     description: 'Response data',
     type: 'object',
+    additionalProperties: true,
   })
   data: T;
 

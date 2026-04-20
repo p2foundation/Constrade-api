@@ -184,6 +184,7 @@ model Security {
   issuerName          String?
   repoRate            Float?
   sector              String?
+  prospectusUrl       String?              @db.Text
   auctions            Auction[]
   corporateBondIssues CorporateBondIssue[]
   holdings            Holding[]
